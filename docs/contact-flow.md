@@ -16,6 +16,7 @@ backend the project already runs: the `mail-agent` service on Railway.
 | Copy, English and Bulgarian     | `src/i18n/ui/enquiry.ts`                                                    |
 | Build-time settings             | `src/lib/contact.ts`                                                        |
 | Rules shared by form and server | `mail-agent/enquiry.mjs`                                                    |
+| Forwarding to the workspace     | `mail-agent/inbox.mjs` ([contact-inbox.md](contact-inbox.md))               |
 | `POST /contact`                 | `mail-agent/contact.mjs`, `server.mjs`                                      |
 | Inbound mail agent              | `mail-agent/server.mjs`, `pricing.md`, `schedule.mjs`                       |
 | Durable limits, client address  | `mail-agent/state.mjs`, `net.mjs`                                           |
@@ -66,8 +67,18 @@ booked; only Google's confirmation email does.
   message text. Each request also logs where its client address came from and
   the proxy chain's shape (`public`, `private` …), never the address.
 
-Nothing about the enquiry is stored: the email in the inbox is the record. The
-state file holds only salted hashes of client addresses and timestamps.
+The mail agent stores nothing of the enquiry: its state file holds only salted
+hashes of client addresses and timestamps. The email in the mailbox is the
+record, and, once the workspace inbox is switched on, so is the copy kept there
+for moderation ([contact-inbox.md](contact-inbox.md)).
+
+**Workspace inbox (optional, off until configured).** With `INBOX_INGEST_URL`
+and `INBOX_INGEST_SECRET` set, `mail-agent/inbox.mjs` also hands each validated
+enquiry to the private workspace, signed, where it is screened for spam and
+fraud and kept for review. It runs beside the email and never delays or fails
+it; a submission the bot traps caught is forwarded too, marked, instead of
+being dropped, so a false positive can be recovered. No client address is
+passed on. Unset, nothing in this document changes.
 
 The global cap is also what stops a flood: past 50 a day the form answers
 "too many messages" and the page offers the email address instead. A CAPTCHA
@@ -77,13 +88,15 @@ with no trackers, for a volume of a few enquiries a week. Revisit if the
 
 ## Settings
 
-| Variable                     | Where             | Default                                                  |
-| ---------------------------- | ----------------- | -------------------------------------------------------- |
-| `PUBLIC_CONTACT_ENDPOINT`    | site build        | the mail agent's `/contact` on Railway                   |
-| `BOOKING_URL`                | site build, agent | `https://calendar.app.google/go5PwUs8EBNbsSWQ7`          |
-| `BOOKING_EMBED_URL`          | site build        | the schedule's `calendar.google.com` URL with `?gv=true` |
-| `CONTACT_ORIGINS`            | agent             | the two production origins                               |
-| `CONTACT_FROM`, `CONTACT_TO` | agent             | `forms@` and `info@nikolay-georgiev.dev`                 |
+| Variable                     | Where             | Default                                                        |
+| ---------------------------- | ----------------- | -------------------------------------------------------------- |
+| `PUBLIC_CONTACT_ENDPOINT`    | site build        | the mail agent's `/contact` on Railway                         |
+| `BOOKING_URL`                | site build, agent | `https://calendar.app.google/go5PwUs8EBNbsSWQ7`                |
+| `BOOKING_EMBED_URL`          | site build        | the schedule's `calendar.google.com` URL with `?gv=true`       |
+| `CONTACT_ORIGINS`            | agent             | the two production origins                                     |
+| `CONTACT_FROM`, `CONTACT_TO` | agent             | `forms@` and `info@nikolay-georgiev.dev`                       |
+| `INBOX_INGEST_URL`           | agent             | unset: no forwarding. See [contact-inbox.md](contact-inbox.md) |
+| `INBOX_INGEST_SECRET`        | agent             | unset: no forwarding. Shared with the workspace                |
 
 Booking URLs must be https on `calendar.app.google` or `calendar.google.com`;
 anything else fails the build.

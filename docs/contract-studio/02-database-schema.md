@@ -19,6 +19,9 @@ Source of truth: `contract-studio/migrations/`. Primary keys are UUIDs, except `
 | `change_requests`                 | The scope-change register.                                                           |
 | `generated_documents`             | PDF and DOCX metadata, checksum, storage path.                                       |
 | `audit_logs`                      | Events, never contract text.                                                         |
+| `inbox_messages`                  | Website enquiries: what was typed, the screening result, status. No IP addresses.    |
+| `inbox_translations`              | Machine translations of a message, one per target language.                          |
+| `inbox_events`                    | Append-only history of each message: automatic routing and every manual decision.    |
 
 ## Rules enforced by the database
 
@@ -35,6 +38,7 @@ commit;
 Also delete its folder under `/data/documents/<uuid>`.
 
 - `clients` and `projects` cannot be deleted while a contract references them.
+- A trigger (`inbox_messages_guard`, migration 0004) refuses any change to what a sender wrote (`fields`, `body`, name, address, reference, time) and to the first classification. Status, the current classification and read state may change; rows may be deleted. `inbox_events` rows cannot be updated and go only with their message. A repeated form key is the same message (`idempotency_key` is unique). See [../contact-inbox.md](../contact-inbox.md).
 
 ## Contract status policy
 

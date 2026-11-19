@@ -31,6 +31,19 @@ One administrator, passkeys only (WebAuthn with user verification required). No 
 - **Errors**: a generic message and a reference. Logs hold the error name and reference, never bodies or connection strings.
 - **Downloads**: session required; files are verified against their stored checksum on every download.
 
+## The website inbox's door
+
+One route is reachable without a session and without the proxy secret: `POST /ingest/contact`, which the mail agent calls directly ([../contact-inbox.md](../contact-inbox.md)). It is registered before the proxy-secret middleware and nothing else is.
+
+- **Authentication**: HMAC-SHA256 over `timestamp.body` with `INBOX_INGEST_SECRET`, compared with `timingSafeEqual`, five-minute window. Unset secret, missing or wrong signature, stale timestamp: the same 404 as the rest of the host.
+- **Input**: 64 KB limit; a strict Zod schema (unknown fields refused); the address re-checked with the form's own rule; 120 accepted deliveries an hour, counted after the signature so forgeries cannot use the allowance up.
+- **Replay**: a unique constraint on the form's idempotency key; a repeat stores nothing.
+- **What it can do**: insert one message and its "received" event. It cannot read, change or delete anything, and it answers with `{ ok, duplicate }` only.
+
+Everything else about the inbox (pages, actions, translation, deletion) is behind the session, the Origin check and the mutation limit like every other route. Message text is rendered through the escaping template only; no link is built from it, and the reply link encodes the address so a crafted one cannot add recipients. Tests: `tests/inbox.test.ts`.
+
+The optional AI pass over messages (`INBOX_AI=1`) gives the model no tools. A translation is displayed as escaped text beside the original; an assessment is one strictly validated JSON object that can raise a risk level and never lower it, release a message or act. Links, addresses, phone numbers, dates and amounts are masked before the text leaves; the name and email fields are never sent.
+
 ## Claude and prompt injection
 
 The model can stream text and file two schema-validated proposals. It has no tool that writes, queries or reads anything. Applying a proposal is a separate human action that creates a new draft.
@@ -43,15 +56,16 @@ The model can stream text and file two schema-validated proposals. It has no too
 
 This is not legal advice, and using Claude does not by itself make the workflow GDPR-compliant. You are the controller for your clients' data. Check with a lawyer, and see Anthropic's current commercial terms and data-processing addendum for your API account.
 
-| Topic             | What happens                                                                                                                        |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Sent to Anthropic | Client name, kind and country; project; contract terms and clause text; your messages.                                              |
-| Never sent        | Client email, phone, address, EIK, VAT number, internal notes.                                                                      |
-| Not collected     | EGN, national ID.                                                                                                                   |
-| Stored            | Railway PostgreSQL and volume, in the region you choose. Choose an EU region.                                                       |
-| Retention         | AI messages are deleted after the number of days in Settings (default 365; 0 keeps them). Conversations can be deleted at any time. |
-| Backups           | Keep the deleted data until they age out: 6 days daily, 27 weekly, 89 monthly on Railway.                                           |
-| Audit log         | Events and IP addresses, no contract text.                                                                                          |
+| Topic             | What happens                                                                                                                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sent to Anthropic | Client name, kind and country; project; contract terms and clause text; your messages.                                                                                                                                                            |
+| Never sent        | Client email, phone, address, EIK, VAT number, internal notes.                                                                                                                                                                                    |
+| Not collected     | EGN, national ID.                                                                                                                                                                                                                                 |
+| Stored            | Railway PostgreSQL and volume, in the region you choose. Choose an EU region.                                                                                                                                                                     |
+| Retention         | AI messages are deleted after the number of days in Settings (default 365; 0 keeps them). Conversations can be deleted at any time.                                                                                                               |
+| Backups           | Keep the deleted data until they age out: 6 days daily, 27 weekly, 89 monthly on Railway.                                                                                                                                                         |
+| Audit log         | Events and IP addresses, no contract text.                                                                                                                                                                                                        |
+| Website inbox     | What visitors typed into the contact form, kept 365 days (spam and quarantine 90) unless changed in Settings; no visitor IP address. With `INBOX_AI=1` the masked message text goes to Anthropic. See [../contact-inbox.md](../contact-inbox.md). |
 
 ## Rotating credentials
 

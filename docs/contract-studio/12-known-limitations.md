@@ -17,6 +17,12 @@
 - No electronic signature integration.
 - The interface is in English; documents are Bulgarian or English.
 
+## Website inbox
+
+- Screening is rules, not proof: see "Known limits" in [../contact-inbox.md](../contact-inbox.md). Scores are heuristic, not probabilities.
+- It covers the contact form only. Mail sent directly to info@ is not scanned by it.
+- Not live-verified: no real forward from the deployed mail agent and no real Claude call have been made; all tests use fixtures and the mock.
+
 ## Documents
 
 - DOCX files name the font Noto Serif but do not embed it. Word substitutes another font on machines without it, which can shift page breaks. PDFs embed the font.

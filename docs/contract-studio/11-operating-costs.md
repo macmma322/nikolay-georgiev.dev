@@ -22,6 +22,8 @@ Default `claude-sonnet-5-5`: $2 input, $10 output per million tokens; cache read
 
 A typical turn is roughly 6,000 to 15,000 input tokens and 500 to 1,500 output tokens, which comes to about $0.02 to $0.05. Fifty turns a month is about $1 to $3. A hard stop applies at `CLAUDE_MONTHLY_BUDGET_USD` (default $25).
 
+The website inbox's optional AI pass (off by default) shares this budget: about $0.002 for a second opinion and about $0.01 to translate a long message at the fallback rate. See "Costs" in [../contact-inbox.md](../contact-inbox.md).
+
 ## Everything else
 
 No charge in this design for the portfolio's proxying, DataGrip beyond your existing licence, or the Windows tunnel.
