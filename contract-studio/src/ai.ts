@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type { Config } from './config.ts';
 import { ALLOWED_MODELS } from './config.ts';
 import { getContract, getSettings, getVersion, groundProposal } from './contracts.ts';
-import { audit, many, one, tx, type Db } from './db.ts';
+import { audit, many, one, tx, type Db, type Queryable } from './db.ts';
 import { buildDocument } from './render.ts';
 import { contractProposal, scopeAssessment, type ContractContent } from './schema.ts';
 
@@ -81,6 +81,24 @@ export async function monthSpend(db: Db) {
   );
   return Number(row?.cost ?? 0);
 }
+
+/** Adds one request to the month's tally: the budget every Claude call shares. */
+export const recordUsage = (
+  db: Queryable,
+  model: string,
+  usage: Anthropic.Usage,
+  cost = estimateCostUsd(model, usage),
+) =>
+  db.query(
+    `insert into ai_usage_monthly (month, model, requests, input_tokens, output_tokens, estimated_cost_usd)
+     values ($1, $2, 1, $3, $4, $5)
+     on conflict (month, model) do update set
+       requests = ai_usage_monthly.requests + 1,
+       input_tokens = ai_usage_monthly.input_tokens + excluded.input_tokens,
+       output_tokens = ai_usage_monthly.output_tokens + excluded.output_tokens,
+       estimated_cost_usd = ai_usage_monthly.estimated_cost_usd + excluded.estimated_cost_usd`,
+    [monthStart(), model, usage.input_tokens, usage.output_tokens, cost],
+  );
 
 export async function contextFor(db: Db, contractId: string | null) {
   if (!contractId) return { mode: 'no contract open yet' };
@@ -362,18 +380,7 @@ export async function runTurn(
         ],
       );
     }
-    if (usage) {
-      await client.query(
-        `insert into ai_usage_monthly (month, model, requests, input_tokens, output_tokens, estimated_cost_usd)
-         values ($1, $2, 1, $3, $4, $5)
-         on conflict (month, model) do update set
-           requests = ai_usage_monthly.requests + 1,
-           input_tokens = ai_usage_monthly.input_tokens + excluded.input_tokens,
-           output_tokens = ai_usage_monthly.output_tokens + excluded.output_tokens,
-           estimated_cost_usd = ai_usage_monthly.estimated_cost_usd + excluded.estimated_cost_usd`,
-        [monthStart(), model, usage.input_tokens, usage.output_tokens, cost],
-      );
-    }
+    if (usage) await recordUsage(client, model, usage, cost);
   });
   if (state !== 'error' && !signal.aborted) await emit({ t: 'done', cost, state });
 }

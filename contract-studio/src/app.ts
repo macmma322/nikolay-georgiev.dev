@@ -55,6 +55,8 @@ import {
   type ContractContent,
   type ContractProposal,
 } from './schema.ts';
+import { createInboxAi } from './inbox/ai.ts';
+import { mountInbox, mountIngest } from './inbox/routes.ts';
 import * as v from './views.ts';
 
 const UUID = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
@@ -207,6 +209,11 @@ export function createApp({ db, config, anthropic }: Deps) {
       return c.json({ ok: false }, 503);
     }
   });
+
+  // The mail agent's door: its own signature instead of the proxy secret, and
+  // registered here because it does not come through the portfolio's proxy.
+  const inboxAi = createInboxAi(db, config, anthropic);
+  mountIngest(app, { db, config, ai: inboxAi });
 
   // Without the secret only the portfolio's proxy can reach anything else.
   app.use('*', async (c, next) => {
@@ -383,6 +390,8 @@ export function createApp({ db, config, anthropic }: Deps) {
     await next();
   });
 
+  mountInbox(app, { db, config, ai: inboxAi }, { ctx, form, clientIp });
+
   // -------------------------------- Dashboard ---------------------------------
   app.get(BASE, async (c) => {
     const stats = await one(
@@ -391,7 +400,9 @@ export function createApp({ db, config, anthropic }: Deps) {
          count(*) filter (where status in ('draft', 'needs_information')) as drafts,
          count(*) filter (where status = 'ready_for_review') as review,
          count(*) filter (where status = 'sent') as signature,
-         count(*) filter (where status = 'active') as active
+         count(*) filter (where status = 'active') as active,
+         (select count(*) from inbox_messages where status = 'inbox' and read_at is null) as unread,
+         (select count(*) from inbox_messages where status in ('review', 'quarantine')) as held
        from contracts`,
     );
     const recent = await many(
@@ -1109,6 +1120,9 @@ export function createApp({ db, config, anthropic }: Deps) {
       default_template: body['default_template'],
       model: ALLOWED_MODELS.includes(body['model'] ?? '') ? body['model'] : '',
       retention_days: body['retention_days'],
+      inbox_translate_to: body['inbox_translate_to'],
+      inbox_retention_days: body['inbox_retention_days'],
+      inbox_junk_retention_days: body['inbox_junk_retention_days'],
       page_numbers: 'page_numbers' in body,
     });
     await db.query(

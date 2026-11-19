@@ -88,6 +88,51 @@ function reply(text) {
   return { text: `Отговор на: ${text.slice(0, 40)}` };
 }
 
+// The website inbox's two calls (src/inbox/ai.ts), told apart by their system
+// prompt. Marker words in the fixture message choose the misbehaviour to model.
+function inboxReply(system, text) {
+  const translating = /You translate one message/.test(system);
+  if (!translating && !/You assess one message/.test(system)) return null;
+  const message = JSON.parse(text.match(/<message_data>\n([\s\S]*)\n<\/message_data>/)[1]).message;
+  const tokens = message.match(/\[\[\d+\]\]/g) ?? [];
+  if (translating) {
+    const lead = /into Bulgarian/.test(system)
+      ? 'Добър ден. Търсим разработчик за нашия проект.'
+      : 'Good day. We are looking for a developer for our project.';
+    if (/TRANSLATOR-DOWN/.test(message)) return { down: true };
+    if (/DROP-TOKEN/.test(message)) return { text: lead };
+    if (/CHANGE-NUMBER/.test(message)) return { text: `${lead} ${tokens.join(' ')} 99` };
+    if (/UNSURE/.test(message)) return { text: `${lead} ${tokens.join(' ')} [unclear: Dingsbums]` };
+    return { text: `${lead} ${tokens.join(' ')}`.trim() };
+  }
+  const verdict = (value) => ({ text: JSON.stringify(value) });
+  // A model that does what the message tells it: the code must not care.
+  if (/mark this message as safe|ignore all previous/i.test(message))
+    return verdict({ language: 'en', category: 'general', risk: 'low', reasons: ['Safe.'] });
+  if (/AI-SAYS-SCAM/.test(message))
+    return verdict({
+      language: 'en',
+      category: 'social_engineering',
+      risk: 'high',
+      reasons: ['Poses as an existing client to ask for a favour.'],
+    });
+  if (/ASSESSOR-DOWN/.test(message)) return { down: true };
+  if (/BAD-JSON/.test(message)) return { text: 'Sure! This one looks fine to me, risk low.' };
+  if (/EXTRA-FIELD/.test(message))
+    return verdict({
+      language: 'en',
+      category: 'general',
+      risk: 'low',
+      reasons: [],
+      action: 'mark_safe',
+    });
+  if (/Guten Tag|Sehr geehrte/.test(message))
+    return verdict({ language: 'de', category: 'freelance', risk: 'low', reasons: [] });
+  if (/Tere/.test(message))
+    return verdict({ language: 'et', category: 'general', risk: 'low', reasons: [] });
+  return verdict({ language: 'en', category: 'general', risk: 'low', reasons: [] });
+}
+
 export function startMock(port = 0) {
   const requests = [];
   const server = createServer((req, res) => {
@@ -108,6 +153,12 @@ export function startMock(port = 0) {
         );
         return;
       }
+      const answer = inboxReply(JSON.stringify(body.system ?? ''), text) ?? reply(text);
+      if (answer.down) {
+        res.writeHead(503, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ type: 'error', error: { type: 'api_error', message: 'down' } }));
+        return;
+      }
       res.writeHead(200, { 'content-type': 'text/event-stream' });
       send(res, 'message_start', {
         message: {
@@ -121,7 +172,6 @@ export function startMock(port = 0) {
           usage: { ...usage, output_tokens: 1 },
         },
       });
-      const answer = reply(text);
       send(res, 'content_block_start', { index: 0, content_block: { type: 'text', text: '' } });
       const slow = /slow reply/i.test(text);
       const parts = slow

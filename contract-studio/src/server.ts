@@ -7,6 +7,8 @@ import { housekeeping } from './auth.ts';
 import { loadConfig } from './config.ts';
 import { getSettings } from './contracts.ts';
 import { createPool } from './db.ts';
+import { createInboxAi } from './inbox/ai.ts';
+import { enrich, pendingAi, purge } from './inbox/store.ts';
 
 const config = loadConfig();
 mkdirSync(config.documentDir, { recursive: true });
@@ -19,19 +21,33 @@ if (process.getuid?.() === 0) {
 }
 const db = createPool(config.databaseUrl);
 
+const anthropic = createAnthropic(config);
+const inboxAi = createInboxAi(db, config, anthropic);
 const tidy = () =>
   getSettings(db)
-    .then((settings) => housekeeping(db, settings.retention_days))
+    .then(async (settings) => {
+      await housekeeping(db, settings.retention_days);
+      await purge(db, settings.inbox_retention_days, settings.inbox_junk_retention_days);
+      // An AI pass a restart cut off: finish it, or say it is unavailable.
+      for (const id of await pendingAi(db))
+        await enrich(db, inboxAi, id, settings.inbox_translate_to);
+    })
     .catch((error: Error) =>
       console.error(JSON.stringify({ event: 'housekeeping_failed', name: error.name })),
     );
 void tidy();
 const timer = setInterval(tidy, 6 * 60 * 60 * 1000);
 
-const app = createApp({ db, config, anthropic: createAnthropic(config) });
+const app = createApp({ db, config, anthropic });
 const server = serve({ fetch: app.fetch, port: config.port, hostname: '0.0.0.0' }, () =>
   console.log(
-    JSON.stringify({ event: 'listening', port: config.port, ai: Boolean(config.anthropicApiKey) }),
+    JSON.stringify({
+      event: 'listening',
+      port: config.port,
+      ai: Boolean(config.anthropicApiKey),
+      inbox: Boolean(config.inboxIngestSecret),
+      inbox_ai: Boolean(inboxAi),
+    }),
   ),
 );
 

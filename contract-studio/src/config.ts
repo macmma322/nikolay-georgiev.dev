@@ -22,6 +22,14 @@ function portfolioUrl(value: string | undefined, production: boolean) {
   return url.href;
 }
 
+// The mail agent signs each forwarded enquiry with this. A short one is refused
+// in production rather than quietly accepted.
+function ingestSecret(value: string | undefined, production: boolean) {
+  if (value && production && value.length < 32)
+    throw new Error('INBOX_INGEST_SECRET must be at least 32 characters');
+  return value ?? '';
+}
+
 const number = (value: string | undefined, fallback: number) => {
   const parsed = Number(value);
   return value !== undefined && value !== '' && Number.isFinite(parsed) ? parsed : fallback;
@@ -60,6 +68,13 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     aiRequestsPerMinute: number(env['CLAUDE_REQUESTS_PER_MINUTE'], 10),
     monthlyBudgetUsd: number(env['CLAUDE_MONTHLY_BUDGET_USD'], 25),
     maxMessageChars: number(env['CLAUDE_MAX_MESSAGE_CHARS'], 20_000),
+    // The website inbox (src/inbox). Without the secret the ingest path is a 404.
+    inboxIngestSecret: ingestSecret(env['INBOX_INGEST_SECRET'], production),
+    inboxIngestPerHour: number(env['INBOX_INGEST_PER_HOUR'], 120),
+    // Off unless asked for: message text goes to Anthropic only when this is "1".
+    inboxAi: env['INBOX_AI'] === '1',
+    inboxModel: env['INBOX_MODEL'] || 'claude-haiku-5-5',
+    inboxAiPerDay: number(env['INBOX_AI_PER_DAY'], 100),
   };
 }
 

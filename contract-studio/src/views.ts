@@ -21,6 +21,7 @@ type Row = Record<string, any>;
 
 const NAV = [
   ['dashboard', 'Dashboard', ''],
+  ['inbox', 'Inbox', '/inbox'],
   ['clients', 'Clients', '/clients'],
   ['projects', 'Projects', '/projects'],
   ['documents', 'Contracts', '/documents'],
@@ -257,7 +258,7 @@ const area = (label: string, name: string, data?: Row, rows = 3) =>
   html`<label
     >${label}<textarea name="${name}" rows="${rows}">${value(data, name)}</textarea>
   </label>`;
-const select = (
+export const select = (
   label: string,
   name: string,
   options: [string, string][],
@@ -293,8 +294,16 @@ const SHAPES: Record<string, 'solid' | 'half' | 'dashed' | 'paused'> = {
   cancelled: 'paused',
   declined: 'paused',
   excluded: 'paused',
+  // Website inbox (src/inbox): where a message is, and its screening result.
+  quarantine: 'solid',
+  review: 'half',
+  spam: 'paused',
+  critical_risk: 'solid',
+  high_risk: 'half',
+  medium_risk: 'dashed',
+  unknown_risk: 'dashed',
 };
-const badge = (text: string) => {
+export const badge = (text: string) => {
   const shape = SHAPES[text] ?? 'hollow';
   return html`<span class="badge shape-${shape} s-${text}"
     ><svg
@@ -316,8 +325,8 @@ const date = (value?: Date | string | null) => {
   const day = typeof value === 'string' ? value : value.toISOString().slice(0, 10);
   return html`<time datetime="${day}">${day}</time>`;
 };
-const empty = (text: string) => html`<p class="empty">${text}</p>`;
-const table = (headers: string[], rows: Body[]) =>
+export const empty = (text: string) => html`<p class="empty">${text}</p>`;
+export const table = (headers: string[], rows: Body[]) =>
   html`<div class="table">
     <table>
       <thead>
@@ -342,6 +351,10 @@ export const dashboardView = (s: Row, recent: Row[], deadlines: Row[]) => html`
       ['Active agreements', s['active']],
     ].map(([label, count]) => html`<div class="stat"><b>${count}</b><span>${label}</span></div>`)}
   </div>
+  <p class="muted" data-testid="inbox-brief">
+    <a href="${BASE}/inbox">Website inbox</a>: ${s['unread'] ?? 0} unread,
+    <a href="${BASE}/inbox?view=review">${s['held'] ?? 0} held for review</a>.
+  </p>
   <div class="columns">
     <section>
       <h2>Recently edited</h2>
@@ -1226,6 +1239,22 @@ export const settingsView = (
         ><input type="checkbox" name="page_numbers" ${s.page_numbers ? raw('checked') : ''} /> Page
         numbers on exports</label
       >
+      <h2>Website inbox</h2>
+      ${select(
+        'Translate foreign-language messages into',
+        'inbox_translate_to',
+        [
+          ['bg', 'Bulgarian'],
+          ['en', 'English'],
+        ],
+        s.inbox_translate_to,
+      )}
+      ${input('Delete messages after (days, 0 keeps them)', 'inbox_retention_days', s as Row, 'type="number" min="0" max="3650"')}
+      ${input('Delete spam and quarantined messages after (days, 0 keeps them)', 'inbox_junk_retention_days', s as Row, 'type="number" min="0" max="3650"')}
+      <p class="muted">
+        The contact page tells visitors their message is kept 12 months at most. Raise the first
+        number above 365, or set it to 0, only together with that sentence.
+      </p>
       <button class="primary">Save settings</button>
     </form>
     <h2>Claude usage</h2>

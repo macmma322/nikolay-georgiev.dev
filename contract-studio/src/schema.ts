@@ -235,6 +235,11 @@ export const settingsData = z.object({
   model: z.string().default(''),
   retention_days: z.coerce.number().int().min(0).max(3650).default(365),
   page_numbers: z.boolean().default(true),
+  // Website inbox: reading language for translations, and how long messages stay
+  // (days; 0 keeps them). Spam and quarantine have their own, shorter, period.
+  inbox_translate_to: z.enum(['bg', 'en']).default('bg'),
+  inbox_retention_days: z.coerce.number().int().min(0).max(3650).default(365),
+  inbox_junk_retention_days: z.coerce.number().int().min(0).max(3650).default(90),
 });
 export type SettingsData = z.infer<typeof settingsData>;
 

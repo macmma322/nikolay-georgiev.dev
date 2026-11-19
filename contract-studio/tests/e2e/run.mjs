@@ -23,6 +23,9 @@ const env = {
   ANTHROPIC_API_KEY: 'sk-e2e-fake',
   ANTHROPIC_BASE_URL: mock.url,
   CLAUDE_REQUESTS_PER_MINUTE: '1000',
+  // The website inbox, with its optional AI pass answered by the same mock.
+  INBOX_INGEST_SECRET: 'e2e-inbox-ingest-secret-0123456789abcdef',
+  INBOX_AI: '1',
 };
 const run = (args) =>
   new Promise((resolve) =>

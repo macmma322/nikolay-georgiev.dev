@@ -15,6 +15,9 @@ export async function startPostgres(port) {
     password: 'test-only',
     port,
     persistent: false,
+    // Production is UTF8. Left alone, initdb takes the machine's code page
+    // (WIN1251 here), which cannot store "ü" and fails on any German fixture.
+    initdbFlags: ['--encoding=UTF8'],
     onLog: () => {},
     onError: () => {},
   });
@@ -24,7 +27,12 @@ export async function startPostgres(port) {
     url: `postgres://postgres:test-only@127.0.0.1:${port}/postgres`,
     stop: async () => {
       await server.stop();
-      rmSync(databaseDir, { recursive: true, force: true, maxRetries: 5 });
+      try {
+        rmSync(databaseDir, { recursive: true, force: true, maxRetries: 5 });
+      } catch {
+        // Windows can hold the folder a moment longer (EBUSY). A leftover temp
+        // folder must not turn a passing run into a failing exit code.
+      }
     },
   };
 }
