@@ -24,6 +24,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { chownSync, mkdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createContactHandler } from './contact.mjs';
+import { createInboxForwarder } from './inbox.mjs';
 import { clientAddress, forwardedShape } from './net.mjs';
 import { DAY, FINAL, openState } from './state.mjs';
 import {
@@ -767,12 +768,20 @@ const CONTACT_ORIGINS = (
   .split(',')
   .map((value) => value.trim())
   .filter(Boolean);
+// The private workspace's inbox, where form enquiries are also kept and
+// screened (inbox.mjs). Null, and nothing changes, unless both are set.
+const inboxForwarder = createInboxForwarder({
+  url: env.INBOX_INGEST_URL,
+  secret: env.INBOX_INGEST_SECRET,
+  audit,
+});
 const contactHandler = () =>
   createContactHandler({
     origins: CONTACT_ORIGINS,
     random: randomBytes,
     audit,
     state,
+    forward: inboxForwarder,
     send: ({ subject, text, replyTo, key }) =>
       resend('/emails', {
         method: 'POST',
@@ -912,6 +921,7 @@ export function serve(port) {
           : 'LIVE: may send',
         `auto-send categories: ${AUTO_SEND_CATEGORIES.join(', ') || 'none'}`,
         state.durable ? `state on ${dir}` : 'state in memory: auto-send off',
+        inboxForwarder ? 'workspace inbox: on' : 'workspace inbox: off',
       ].join(' | '),
     ),
   );
