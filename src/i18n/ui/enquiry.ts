@@ -181,8 +181,10 @@ export const enquiry = {
     sending: { en: 'Sending…', bg: 'Изпращане…' },
   },
   privacy: {
-    en: 'Your details go by email to my inbox, only so I can reply. The site stores nothing and uses no trackers. If you book a call, Google Calendar handles that booking under Google’s own privacy terms.',
-    bg: 'Данните ви отиват по имейл в моята поща, само за да ви отговоря. Сайтът не пази нищо и не използва тракери. Ако запазите разговор, резервацията се обработва от Google Calendar според условията на Google.',
+    // Says what docs/contact-inbox.md does: keep the two in step, above all the
+    // 12 months (the workspace's inbox retention setting must not exceed it).
+    en: 'Your details go by email to my mailbox and to a private inbox that only I can open, only so I can reply. Automated checks screen messages for spam and fraud; nothing is published or shared. That inbox deletes messages after 12 months at most. The text of a message, never the name or email entered here, may also be sent to Anthropic’s Claude to help screen and translate it. The site uses no trackers. If you book a call, Google Calendar handles that booking under Google’s own privacy terms.',
+    bg: 'Данните ви отиват по имейл в моята поща и в частна входяща кутия, която отварям само аз, единствено за да ви отговоря. Автоматични проверки пресяват съобщенията за спам и измами; нищо не се публикува и не се споделя. Тази кутия изтрива съобщенията най-късно след 12 месеца. Текстът на съобщението, но никога името и имейлът, въведени тук, може да бъде изпратен и на Claude на Anthropic, за да помогне при пресяването и превода. Сайтът не използва тракери. Ако запазите разговор, резервацията се обработва от Google Calendar според условията на Google.',
   },
   noscript: {
     en: 'This form needs JavaScript. You can email me directly at the address above.',
