@@ -1,0 +1,41 @@
+{
+  "description": "Opt-in Gemini CLI hook example in the same form as the Claude example: the provider's own session id and cwd come from the hook payload. Never use one fixed session id for all sessions. UNVERIFIED live: confirm the event names on your authenticated Gemini CLI before use.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 30,
+            "command": "python \"${KS_LAUNCHER}\" hook --provider gemini --event SessionStart"
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 30,
+            "command": "python \"${KS_LAUNCHER}\" hook --provider gemini --event AfterAgent"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 30,
+            "command": "python \"${KS_LAUNCHER}\" hook --provider gemini --event SessionEnd"
+          }
+        ]
+      }
+    ]
+  }
+}

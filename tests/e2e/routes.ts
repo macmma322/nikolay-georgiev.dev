@@ -24,6 +24,7 @@ export const pages = [
   '/cv',
   '/open-source',
   '/open-source/blueprint',
+  '/open-source/knowledge-graph',
   ...projects.map((p) => `/work/${p}`),
 ];
 

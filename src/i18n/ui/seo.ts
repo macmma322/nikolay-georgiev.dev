@@ -101,6 +101,16 @@ export const seo = {
       bg: 'Пълният текст на Engineering Blueprint (CLAUDE.md) от Николай Георгиев: инженерни принципи, профили, работни процеси и сигурност под лиценз MIT.',
     },
   },
+  knowledgeGraph: {
+    title: {
+      en: 'Knowledge graph demo for AI coding agents',
+      bg: 'Граф на знанията: демо за AI агенти',
+    },
+    description: {
+      en: 'An illustrative, sanitized knowledge graph from Nikolay Georgiev’s local-first knowledge system: decisions, code graphs, bounded retrieval and safe sync.',
+      bg: 'Илюстративен санитизиран граф от локалната система за знания на Николай Георгиев: решения, графи на кода, ограничено извличане и безопасна синхронизация.',
+    },
+  },
   notFound: {
     title: { en: 'Page not found', bg: 'Няма такава страница' },
     description: {
@@ -118,6 +128,7 @@ export const seo = {
     cv: { en: 'CV', bg: 'CV' },
     openSource: { en: 'Open source', bg: 'Отворен код' },
     blueprint: { en: 'CLAUDE.md blueprint', bg: 'CLAUDE.md' },
+    knowledgeGraph: { en: 'Knowledge graph', bg: 'Граф на знанията' },
   },
   imageAlt: {
     /** The home card, also used by About, Lab, Contact and the 404s. */
