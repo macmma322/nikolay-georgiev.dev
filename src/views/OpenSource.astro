@@ -9,11 +9,13 @@ import mirror from '../../scripts/blueprint-mirror.json';
 import { site } from '@/data/site';
 import { BLUEPRINT_REPO, credits, repos } from '@/data/open-source';
 import { useI18n } from '@/i18n';
+import { knowledgeGraph } from '@/i18n/ui/knowledgegraph';
 import { openSource } from '@/i18n/ui/opensource';
 import { getProjects } from '@/lib/projects';
 
 const { locale, t, href } = useI18n(Astro);
 const u = t(openSource);
+const kg = t(knowledgeGraph);
 const b = u.blueprint;
 const q = b.quick;
 const adv = b.advanced;
@@ -244,6 +246,10 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
         </div>
       </div>
     </div>
+
+    <p class="kg-link">
+      {kg.link.text} <a href={href('/open-source/knowledge-graph')}>{kg.link.cta}</a>
+    </p>
   </section>
 
   <section id="repositories" class="container group" aria-labelledby="g-repos">
@@ -322,6 +328,22 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
 </BaseLayout>
 
 <style>
+  .kg-link {
+    margin-top: var(--space-m);
+    max-width: var(--measure);
+    font-size: var(--text-caption);
+    color: var(--fg-3);
+  }
+
+  .kg-link a {
+    color: var(--fg-2);
+    text-decoration-color: var(--line-strong);
+  }
+
+  .kg-link a:is(:hover, :focus-visible) {
+    color: var(--fg);
+  }
+
   .intro {
     padding-top: var(--space-2xl);
     padding-bottom: var(--space-l);
