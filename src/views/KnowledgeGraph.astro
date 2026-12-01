@@ -1,0 +1,219 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import KnowledgeGraph from '@/components/diagrams/KnowledgeGraph.astro';
+import { BLUEPRINT_REPO } from '@/data/open-source';
+import { useI18n } from '@/i18n';
+import { knowledgeGraph } from '@/i18n/ui/knowledgegraph';
+import { openSource } from '@/i18n/ui/opensource';
+
+const { t, href } = useI18n(Astro);
+const s = t(knowledgeGraph);
+const back = t(openSource).reader.back;
+const TEMPLATE_PR = `${BLUEPRINT_REPO}/pull/5`;
+// The three added topic sections share the layout of "How it works".
+const topics = [
+  { id: 'lifecycle', s: s.lifecycle },
+  { id: 'sessions', s: s.sessions },
+  { id: 'capabilities', s: s.capabilities },
+];
+---
+
+<BaseLayout>
+  <section class="container intro" aria-labelledby="kg-h1">
+    <a class="back label type" href={href('/open-source')}>
+      <span aria-hidden="true">←</span>
+      {back}
+    </a>
+    <p class="label">{s.eyebrow}</p>
+    <h1 id="kg-h1" class="title" data-vt-lang="title">
+      {s.title}
+    </h1>
+    <p class="lede" data-vt-lang="lede">
+      {s.lede}
+    </p>
+    <p class="status-note">{s.status}</p>
+  </section>
+
+  <section id="parts" class="container group" aria-labelledby="kg-parts">
+    <SectionHeader label={s.parts.label} id="kg-parts" title={s.parts.title} />
+    <ol role="list" class="parts reveal stagger">
+      {s.parts.items.map((item) => (
+        <li class="part">
+          <p class="label">{item.code}</p>
+          <h3 class="part-title">{item.title}</h3>
+          <p class="part-body">{item.body}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {topics.map((topic) => (
+    <section id={topic.id} class="container group" aria-labelledby={`kg-${topic.id}`}>
+      <SectionHeader
+        label={topic.s.label}
+        id={`kg-${topic.id}`}
+        title={topic.s.title}
+        lede={topic.s.lede}
+      />
+      <ol role="list" class="parts reveal stagger">
+        {topic.s.items.map((item) => (
+          <li class="part">
+            <p class="label">{item.code}</p>
+            <h3 class="part-title">{item.title}</h3>
+            <p class="part-body">{item.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+
+  <section id="demo" class="container group" aria-labelledby="kg-demo">
+    <SectionHeader label={s.demo.label} id="kg-demo" title={s.demo.title} lede={s.demo.lede} />
+    <KnowledgeGraph />
+  </section>
+
+  <section id="template" class="container group" aria-labelledby="kg-template">
+    <SectionHeader label={s.template.label} id="kg-template" title={s.template.title} />
+    <div class="template">
+      <p>{s.template.body}</p>
+      <p class="proposed">{s.template.proposed}</p>
+      <ol class="steps">
+        {s.template.steps.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+      <div class="actions">
+        <Button href={BLUEPRINT_REPO} variant="secondary" icon="external" external>
+          {s.template.source}
+        </Button>
+        <Button href={TEMPLATE_PR} variant="secondary" icon="external" external>
+          {s.template.pr}
+        </Button>
+      </div>
+      <p class="credit">{s.template.credit}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    padding-top: var(--space-xl);
+    padding-bottom: var(--space-m);
+  }
+
+  .back {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: var(--space-s);
+    text-decoration: none;
+  }
+
+  .back:is(:hover, :focus-visible) {
+    color: var(--fg);
+  }
+
+  .title {
+    margin-top: var(--space-s);
+    font-size: var(--step-5);
+    font-stretch: var(--wide-3);
+    font-weight: var(--w-heavy);
+    letter-spacing: var(--track-display);
+    line-height: 0.95;
+  }
+
+  .intro .lede {
+    margin-top: var(--space-m);
+  }
+
+  .status-note {
+    margin-top: var(--space-s);
+    max-width: var(--measure);
+    font-size: var(--text-caption);
+    color: var(--fg-3);
+  }
+
+  .group {
+    padding-top: var(--space-2xl);
+  }
+
+  .parts {
+    display: grid;
+    gap: var(--space-s);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  }
+
+  .part {
+    padding: var(--space-m);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+  }
+
+  .part-title {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-1);
+    font-stretch: var(--wide-1);
+    font-weight: var(--w-semibold);
+    line-height: 1.2;
+  }
+
+  .part-body {
+    margin-top: var(--space-xs);
+    color: var(--fg-2);
+    font-size: var(--text-caption);
+    line-height: 1.65;
+  }
+
+  .template {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s);
+    max-width: var(--measure);
+    color: var(--fg-2);
+  }
+
+  .steps {
+    padding-inline-start: 1.5rem;
+    list-style: decimal;
+  }
+
+  .steps li + li {
+    margin-top: var(--space-xs);
+  }
+
+  .proposed {
+    color: var(--fg);
+    font-weight: var(--w-semibold);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  /* The long button label wraps on the narrowest phones. */
+  .actions :global(.btn) {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .credit {
+    font-size: var(--text-caption);
+    color: var(--fg-3);
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .back {
+      animation: m-wipe var(--type-dur) var(--type-ease) backwards;
+    }
+  }
+
+  :global(:root[data-lang-switch]) .back {
+    animation: none;
+  }
+</style>

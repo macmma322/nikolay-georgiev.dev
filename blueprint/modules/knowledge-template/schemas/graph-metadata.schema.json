@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/knowledge-template/schemas/graph-metadata.schema.json",
+  "title": "Derived Project Graph Metadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "graphify_version",
+    "extraction_mode",
+    "branch",
+    "head_sha",
+    "dirty",
+    "cache_key",
+    "generated_at_utc",
+    "freshness",
+    "docs_stale",
+    "stale_docs",
+    "source_checksum_sha256",
+    "file_counts",
+    "graph_stats",
+    "provenance",
+    "untrusted_data"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "project_id": { "type": "string" },
+    "graphify_version": { "type": "string" },
+    "extraction_mode": { "type": "string", "enum": ["code-only", "semantic-approved"] },
+    "branch": { "type": "string" },
+    "head_sha": { "type": "string" },
+    "dirty": { "type": "boolean" },
+    "cache_key": { "type": "string" },
+    "generated_at_utc": { "type": "string", "format": "date-time" },
+    "freshness": { "type": "string", "enum": ["fresh", "stale", "docs-stale", "failed", "missing"] },
+    "docs_stale": { "type": "boolean" },
+    "stale_docs": { "type": "array", "items": { "type": "string" } },
+    "source_checksum_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "file_checksums": { "type": "object" },
+    "file_counts": {
+      "type": "object",
+      "required": ["code_files", "doc_files", "ignored_files"],
+      "properties": {
+        "code_files": { "type": "integer", "minimum": 0 },
+        "doc_files": { "type": "integer", "minimum": 0 },
+        "ignored_files": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "graph_stats": {
+      "type": "object",
+      "required": ["nodes", "edges", "graph_bytes"],
+      "properties": {
+        "nodes": { "type": "integer", "minimum": 0 },
+        "edges": { "type": "integer", "minimum": 0 },
+        "graph_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["command", "duration_ms", "scope_subpaths"],
+      "properties": {
+        "command": { "type": "string" },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "scope_subpaths": { "type": "array", "items": { "type": "string" } },
+        "last_error": { "type": ["string", "null"] }
+      }
+    },
+    "untrusted_data": { "type": "boolean", "const": true }
+  }
+}

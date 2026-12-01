@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "illustrative_only": true,
+  "notice": {
+    "en": "Illustrative sanitized sample graph representing the architecture of the open-source knowledge template. Contains no private repositories, credentials, or live workstation data.",
+    "bg": "Илюстративен санитизиран примерен граф, представящ архитектурата на отворения шаблон за база от знания. Не съдържа частни хранилища, ключове или реални данни от работна станция."
+  },
+  "generated_by": {
+    "tool": "graphifyy",
+    "pinned_version": "0.9.124",
+    "extraction_mode": "code-only",
+    "license": "Apache-2.0"
+  },
+  "accessible_summary": {
+    "en": "The sample graph contains 10 illustrative nodes grouped into 3 clusters: Core Engine (CLI, Security Preflight, Schema Validator, Graph Runner), Sync & Lifecycle (Session Lifecycle, Safe Git Sync, Durable Records), and Provider Adapters (Claude Hooks, Codex Wrapper, Gemini Hooks). All edges trace deterministic module calls, schema validations, or sync boundaries.",
+    "bg": "Примерният граф съдържа 10 илюстративни възела в 3 клъстера: Основно ядро (CLI, проверка за сигурност, валидатор на схеми, изпълнител на графа), Синхронизация и жизнен цикъл (сесиен цикъл, безопасна Git синхронизация, трайни записи) и Адаптери за доставчици (Claude, Codex, Gemini).",
+    "highlights": [
+      {
+        "label": "Zero-LLM Default",
+        "label_bg": "Локално по подразбиране без LLM",
+        "en": "Code extraction runs locally via deterministic tree-sitter AST parsing with LLM API keys stripped.",
+        "bg": "Извличането на кода се изпълнява локално чрез детерминистичен AST анализ без LLM API ключове."
+      },
+      {
+        "label": "Bounded Context",
+        "label_bg": "Ограничен контекст",
+        "en": "Queries enforce an 800-token default budget and depth 2 so graphs never flood agent context.",
+        "bg": "Заявките прилагат лимит от 800 токена и дълбочина 2, за да не препълват контекста на агентите."
+      },
+      {
+        "label": "Safe Cross-Device Git Sync",
+        "label_bg": "Безопасна Git синхронизация",
+        "en": "Only the dedicated private knowledge repository syncs automatically via fast-forward and append-only session paths.",
+        "bg": "Автоматично се синхронизира единствено отделното частно хранилище за знания чрез fast-forward и уникални сесийни файлове."
+      }
+    ]
+  },
+  "clusters": [
+    { "id": "core", "label_en": "Core Engine & Security", "label_bg": "Основно ядро и сигурност", "node_count": 4 },
+    { "id": "lifecycle", "label_en": "Lifecycle & Safe Sync", "label_bg": "Жизнен цикъл и синхронизация", "node_count": 3 },
+    { "id": "adapters", "label_en": "Provider Adapters", "label_bg": "Адаптери за доставчици", "node_count": 3 }
+  ],
+  "nodes": [
+    { "id": "cli_entrypoint", "label": "ks/cli.py", "kind": "module", "cluster": "core", "path": "ks/cli.py", "degree": 5 },
+    { "id": "security_preflight", "label": "ks/security.py", "kind": "module", "cluster": "core", "path": "ks/security.py", "degree": 3 },
+    { "id": "schema_validator", "label": "ks/schemas.py", "kind": "schema", "cluster": "core", "path": "ks/schemas.py", "degree": 2 },
+    { "id": "graph_runner", "label": "ks/graph.py", "kind": "module", "cluster": "core", "path": "ks/graph.py", "degree": 4 },
+    { "id": "session_lifecycle", "label": "ks/lifecycle.py", "kind": "module", "cluster": "lifecycle", "path": "ks/lifecycle.py", "degree": 4 },
+    { "id": "safe_git_sync", "label": "ks/sync.py", "kind": "module", "cluster": "lifecycle", "path": "ks/sync.py", "degree": 3 },
+    { "id": "durable_records", "label": "ks/records.py", "kind": "record", "cluster": "lifecycle", "path": "ks/records.py", "degree": 4 },
+    { "id": "adapter_claude", "label": "Claude Code Hooks", "kind": "adapter", "cluster": "adapters", "path": "adapters/claude-hooks.example.json", "degree": 1 },
+    { "id": "adapter_codex", "label": "Codex CLI Wrapper", "kind": "adapter", "cluster": "adapters", "path": "adapters/codex-wrapper.md", "degree": 1 },
+    { "id": "adapter_gemini", "label": "Gemini CLI Hooks", "kind": "adapter", "cluster": "adapters", "path": "adapters/gemini-hooks.example.json", "degree": 1 }
+  ],
+  "edges": [
+    { "source": "adapter_claude", "target": "cli_entrypoint", "relation": "calls", "confidence": "ILLUSTRATIVE" },
+    { "source": "adapter_codex", "target": "cli_entrypoint", "relation": "calls", "confidence": "ILLUSTRATIVE" },
+    { "source": "adapter_gemini", "target": "cli_entrypoint", "relation": "calls", "confidence": "ILLUSTRATIVE" },
+    { "source": "cli_entrypoint", "target": "session_lifecycle", "relation": "calls", "confidence": "EXTRACTED" },
+    { "source": "cli_entrypoint", "target": "graph_runner", "relation": "calls", "confidence": "EXTRACTED" },
+    { "source": "session_lifecycle", "target": "graph_runner", "relation": "calls", "confidence": "EXTRACTED" },
+    { "source": "session_lifecycle", "target": "durable_records", "relation": "calls", "confidence": "EXTRACTED" },
+    { "source": "session_lifecycle", "target": "safe_git_sync", "relation": "syncs", "confidence": "EXTRACTED" },
+    { "source": "graph_runner", "target": "security_preflight", "relation": "validates", "confidence": "EXTRACTED" },
+    { "source": "graph_runner", "target": "schema_validator", "relation": "validates", "confidence": "EXTRACTED" },
+    { "source": "durable_records", "target": "security_preflight", "relation": "validates", "confidence": "EXTRACTED" },
+    { "source": "durable_records", "target": "schema_validator", "relation": "validates", "confidence": "EXTRACTED" },
+    { "source": "safe_git_sync", "target": "security_preflight", "relation": "validates", "confidence": "EXTRACTED" },
+    { "source": "safe_git_sync", "target": "durable_records", "relation": "references", "confidence": "EXTRACTED" }
+  ]
+}

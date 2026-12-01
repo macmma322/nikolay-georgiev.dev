@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/knowledge-template/schemas/knowledge-record.schema.json",
+  "title": "Durable Knowledge Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "title",
+    "summary",
+    "status",
+    "scope",
+    "owner",
+    "created_at_utc",
+    "updated_at_utc",
+    "provenance",
+    "retention",
+    "untrusted_data"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{3,80}$" },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "decision",
+        "handoff",
+        "learning",
+        "benchmark",
+        "known_problem",
+        "roadmap_ref",
+        "capability_inventory",
+        "device_inventory",
+        "conflict",
+        "research"
+      ]
+    },
+    "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+    "summary": { "type": "string", "minLength": 5, "maxLength": 2000 },
+    "details": { "type": "object" },
+    "status": {
+      "type": "string",
+      "enum": ["observed", "inferred", "proposed", "verified", "superseded"]
+    },
+    "scope": {
+      "type": "object",
+      "required": ["level"],
+      "properties": {
+        "level": { "type": "string", "enum": ["project", "cross-project", "environment", "device"] },
+        "project_id": { "type": ["string", "null"] },
+        "tags": { "type": "array", "items": { "type": "string" }, "maxItems": 20 }
+      }
+    },
+    "owner": { "type": "string", "minLength": 2, "maxLength": 80 },
+    "created_at_utc": { "type": "string", "format": "date-time" },
+    "updated_at_utc": { "type": "string", "format": "date-time" },
+    "provenance": {
+      "type": "object",
+      "required": ["source_type", "references"],
+      "properties": {
+        "source_type": { "type": "string", "enum": ["source-code", "adr", "test-run", "benchmark", "session", "review", "manual", "sync-conflict"] },
+        "references": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 30 },
+        "git_commit": { "type": ["string", "null"] },
+        "git_branch": { "type": ["string", "null"] },
+        "device_id": { "type": ["string", "null"] },
+        "provider": { "type": ["string", "null"] }
+      }
+    },
+    "retention": {
+      "type": "object",
+      "required": ["policy"],
+      "properties": {
+        "policy": { "type": "string", "enum": ["permanent", "review-90d", "ephemeral-30d"] },
+        "review_after_utc": { "type": ["string", "null"] }
+      }
+    },
+    "supersedes": { "type": ["string", "null"] },
+    "superseded_by": { "type": ["string", "null"] },
+    "untrusted_data": { "type": "boolean", "const": true },
+    "security_flags": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

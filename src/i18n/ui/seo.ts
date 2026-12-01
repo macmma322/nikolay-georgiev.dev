@@ -83,22 +83,32 @@ export const seo = {
   },
   openSource: {
     title: {
-      en: 'Open source: CLAUDE.md and credits',
-      bg: 'Отворен код: CLAUDE.md и благодарности',
+      en: 'Open source: Engineering Blueprint',
+      bg: 'Отворен код: Engineering Blueprint',
     },
     description: {
-      en: 'A reusable CLAUDE.md engineering blueprint under the MIT License, public repositories by Nikolay Georgiev, and credits for the open source his projects build on.',
-      bg: 'Преизползваем CLAUDE.md под лиценз MIT, публичните хранилища на Николай Георгиев и благодарности към отворения код, върху който стъпват проектите му.',
+      en: 'Nikolay Georgiev’s MIT-licensed Engineering Blueprint for AI coding agents, public repositories with exact licenses, and open-source credits.',
+      bg: 'Инженерната рамка Engineering Blueprint под лиценз MIT от Николай Георгиев, публични хранилища с точните им лицензи и благодарности към отворения код.',
     },
   },
   blueprint: {
     title: {
-      en: 'CLAUDE.md blueprint for AI coding agents',
-      bg: 'CLAUDE.md: инженерни правила за AI агенти',
+      en: 'Engineering Blueprint: portable CLAUDE.md',
+      bg: 'Engineering Blueprint: преносим CLAUDE.md',
     },
     description: {
-      en: 'The full text of Nikolay Georgiev’s portable CLAUDE.md: principles, evidence, workflow, Git, testing and security rules for AI coding agents. MIT License.',
-      bg: 'Пълният текст на преносимия CLAUDE.md на Николай Георгиев: принципи, доказателства, Git, тестване и сигурност за AI агенти. Лиценз MIT.',
+      en: 'Read Nikolay Georgiev’s MIT-licensed Engineering Blueprint: core CLAUDE.md rules, companion profiles, lifecycle workflows and capability guidance.',
+      bg: 'Пълният текст на Engineering Blueprint (CLAUDE.md) от Николай Георгиев: инженерни принципи, профили, работни процеси и сигурност под лиценз MIT.',
+    },
+  },
+  knowledgeGraph: {
+    title: {
+      en: 'Knowledge graph demo for AI coding agents',
+      bg: 'Граф на знанията: демо за AI агенти',
+    },
+    description: {
+      en: 'An illustrative, sanitized knowledge graph from Nikolay Georgiev’s local-first knowledge system: decisions, code graphs, bounded retrieval and safe sync.',
+      bg: 'Илюстративен санитизиран граф от локалната система за знания на Николай Георгиев: решения, графи на кода, ограничено извличане и безопасна синхронизация.',
     },
   },
   notFound: {
@@ -118,6 +128,7 @@ export const seo = {
     cv: { en: 'CV', bg: 'CV' },
     openSource: { en: 'Open source', bg: 'Отворен код' },
     blueprint: { en: 'CLAUDE.md blueprint', bg: 'CLAUDE.md' },
+    knowledgeGraph: { en: 'Knowledge graph', bg: 'Граф на знанията' },
   },
   imageAlt: {
     /** The home card, also used by About, Lab, Contact and the 404s. */

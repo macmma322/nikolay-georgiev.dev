@@ -35,12 +35,24 @@ export const repos: readonly Repo[] = [
     url: BLUEPRINT_REPO,
     kind: 'original',
     summary: {
-      en: 'The portable CLAUDE.md on this page: operating rules for AI coding agents, with placeholders for project specifics.',
-      bg: 'Преносимият CLAUDE.md от тази страница: правила за AI агенти за програмиране, с полета за подробностите на проекта.',
+      en: 'Provider-neutral AI engineering framework: portable CLAUDE.md core, optional profiles, lifecycle workflows, thin AGENTS/GEMINI adapters, and pinned skill-manager guidance.',
+      bg: 'Независима от доставчик инженерна рамка за AI разработка: преносим CLAUDE.md, допълнителни профили, работни процеси, адаптери AGENTS/GEMINI и насоки за заключени мениджъри на умения.',
     },
-    stack: 'Markdown',
+    stack: 'Markdown · JSON',
     license: 'MIT',
     status: { en: 'Maintained', bg: 'Поддържа се' },
+    buildDocs: true,
+  },
+  {
+    name: 'malrynth',
+    url: 'https://github.com/macmma322/malrynth',
+    kind: 'original',
+    summary: {
+      en: 'Public systems engineering and research repository for an experimental x86-64 Rust OS (UEFI boot path, M1A physical-memory ownership, QEMU harness). Published for reading; not an open-source license.',
+      bg: 'Публично хранилище за системно инженерство и изследвания на експериментална x86-64 операционна система на Rust (UEFI зареждане, управление на физическа памет M1A, QEMU тестове). Публично за четене, без лиценз за отворен код.',
+    },
+    stack: 'Rust · UEFI · Python',
+    status: { en: 'Active research', bg: 'Активно изследване' },
     buildDocs: true,
   },
 ];

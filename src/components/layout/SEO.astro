@@ -114,14 +114,16 @@ if (noindex) {
   };
 } else if (section === 'open-source') {
   const index = { name: s.breadcrumb.openSource, path: href('/open-source') };
-  const doc = slug === 'blueprint';
+  // Pages under /open-source: the blueprint reader and the knowledge-graph demo.
+  const docs = { blueprint: 'blueprint', 'knowledge-graph': 'knowledgeGraph' } as const;
+  const doc = slug && slug in docs ? docs[slug as keyof typeof docs] : undefined;
   page = {
     ...page,
-    title: doc ? s.blueprint.title : s.openSource.title,
-    description: doc ? s.blueprint.description : s.openSource.description,
+    title: doc ? s[doc].title : s.openSource.title,
+    description: doc ? s[doc].description : s.openSource.description,
     page: doc ? 'WebPage' : 'CollectionPage',
     crumbs: doc
-      ? [home, index, { name: s.breadcrumb.blueprint, path: href('/open-source/blueprint') }]
+      ? [home, index, { name: s.breadcrumb[doc], path: href(`/open-source/${slug}`) }]
       : [home, index],
     about: ids.person,
   };

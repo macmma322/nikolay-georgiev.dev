@@ -1,0 +1,2 @@
+# Keep mirrored public Engineering Blueprint files byte-consistent across OSes.
+blueprint/** text eol=lf
