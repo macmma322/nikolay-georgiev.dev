@@ -299,7 +299,7 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
       {groups.map((group) => (
         <div class="credit-group">
           <h3 class="credit-project">
-            {group.project === 'site' ? (
+            {group.project === 'site' || !order.includes(group.project) ? (
               group.name
             ) : (
               <a href={href(`/work/${group.project}`)}>{group.name}</a>
