@@ -128,6 +128,16 @@ for (const locale of locales) {
       await expect(text.locator('tbody tr')).toHaveCount(graph.nodes.length + graph.edges.length);
     });
 
+    test('has the topic sections and links the template proposal', async ({ page }) => {
+      await page.goto(localize(PAGE, locale));
+      for (const id of ['parts', 'lifecycle', 'sessions', 'capabilities'])
+        await expect(page.locator(`#${id} li.part`)).toHaveCount(id === 'parts' ? 5 : 3);
+      await expect(page.locator('#template ol.steps li')).toHaveCount(4);
+      await expect(
+        page.locator('main a[href="https://github.com/macmma322/engineering-blueprint/pull/5"]'),
+      ).toBeVisible();
+    });
+
     test('is linked from the Open source page', async ({ page }) => {
       await page.goto(localize('/open-source', locale));
       await expect(page.locator(`a[href="${localize(PAGE, locale)}"]`)).toBeVisible();

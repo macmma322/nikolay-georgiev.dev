@@ -11,6 +11,13 @@ import { openSource } from '@/i18n/ui/opensource';
 const { t, href } = useI18n(Astro);
 const s = t(knowledgeGraph);
 const back = t(openSource).reader.back;
+const TEMPLATE_PR = `${BLUEPRINT_REPO}/pull/5`;
+// The three added topic sections share the layout of "How it works".
+const topics = [
+  { id: 'lifecycle', s: s.lifecycle },
+  { id: 'sessions', s: s.sessions },
+  { id: 'capabilities', s: s.capabilities },
+];
 ---
 
 <BaseLayout>
@@ -42,6 +49,26 @@ const back = t(openSource).reader.back;
     </ol>
   </section>
 
+  {topics.map((topic) => (
+    <section id={topic.id} class="container group" aria-labelledby={`kg-${topic.id}`}>
+      <SectionHeader
+        label={topic.s.label}
+        id={`kg-${topic.id}`}
+        title={topic.s.title}
+        lede={topic.s.lede}
+      />
+      <ol role="list" class="parts reveal stagger">
+        {topic.s.items.map((item) => (
+          <li class="part">
+            <p class="label">{item.code}</p>
+            <h3 class="part-title">{item.title}</h3>
+            <p class="part-body">{item.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+
   <section id="demo" class="container group" aria-labelledby="kg-demo">
     <SectionHeader label={s.demo.label} id="kg-demo" title={s.demo.title} lede={s.demo.lede} />
     <KnowledgeGraph />
@@ -52,9 +79,17 @@ const back = t(openSource).reader.back;
     <div class="template">
       <p>{s.template.body}</p>
       <p class="proposed">{s.template.proposed}</p>
+      <ol class="steps">
+        {s.template.steps.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
       <div class="actions">
         <Button href={BLUEPRINT_REPO} variant="secondary" icon="external" external>
           {s.template.source}
+        </Button>
+        <Button href={TEMPLATE_PR} variant="secondary" icon="external" external>
+          {s.template.pr}
         </Button>
       </div>
       <p class="credit">{s.template.credit}</p>
@@ -139,6 +174,15 @@ const back = t(openSource).reader.back;
     gap: var(--space-s);
     max-width: var(--measure);
     color: var(--fg-2);
+  }
+
+  .steps {
+    padding-inline-start: 1.5rem;
+    list-style: decimal;
+  }
+
+  .steps li + li {
+    margin-top: var(--space-xs);
   }
 
   .proposed {
