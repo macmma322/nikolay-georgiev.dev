@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at_utc": "2026-12-01T12:00:00Z",
+  "total_active_records": 2,
+  "total_superseded_records": 0,
+  "cross_project_record_ids": ["dec-example-code-only-default"],
+  "projects": {
+    "example-web-app": {
+      "display_name": "Example Web Application",
+      "canonical_repo": "https://github.com/example-org/example-web-app",
+      "adoption_status": "opt-in-planned",
+      "visibility": "public",
+      "active_record_ids": ["hnd-example-session-transfer"],
+      "superseded_count": 0
+    }
+  },
+  "untrusted_data": true
+}

@@ -1,0 +1,894 @@
+---
+/**
+ * The illustrative knowledge graph (src/data/knowledge-graph-demo.json).
+ *
+ * Without JavaScript: a static SVG drawing (when the figure is wide enough
+ * for its text to stay legible) and, always, a text version with every node
+ * and edge grouped by type. With JavaScript the controls appear from the
+ * first paint (html[data-js]) and their behaviour loads lazily when the demo
+ * nears the viewport (src/scripts/knowledge-graph.ts): filter, select a node
+ * (neighbours or impact), and the path between two nodes. Every state is
+ * also written as text (pressed buttons, the details panel, a status line),
+ * never shown by colour or motion alone.
+ */
+import data from '@/data/knowledge-graph-demo.json';
+import { useI18n } from '@/i18n';
+import { knowledgeGraph } from '@/i18n/ui/knowledgegraph';
+import {
+  NODE_H,
+  NODE_W,
+  dependents,
+  layout,
+  type DemoGraph,
+  type NodeKind,
+  type Relation,
+} from '@/lib/knowledge-graph';
+
+const graph = data as unknown as DemoGraph;
+const { locale, t } = useI18n(Astro);
+const s = t(knowledgeGraph);
+const L = layout(graph.nodes, graph.edges);
+const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+const label = (id: string) => byId.get(id)?.label ?? id;
+const clusterName = (id: string) => {
+  const c = graph.clusters.find((cl) => cl.id === id);
+  return c ? (locale === 'bg' ? c.label_bg : c.label_en) : id;
+};
+const names = (ids: string[]) => (ids.length ? ids.map(label).join(', ') : s.field.none);
+const outOf = (id: string) => graph.edges.filter((e) => e.source === id);
+const into = (id: string) => graph.edges.filter((e) => e.target === id);
+const hop = (e: { relation: Relation }, id: string) => `${s.relation[e.relation]} ${label(id)}`;
+
+const clusters = graph.clusters.map((c) => ({
+  id: c.id,
+  name: clusterName(c.id),
+  nodes: graph.nodes.filter((n) => n.cluster === c.id),
+}));
+const kinds = [...new Set(graph.nodes.map((n) => n.kind))].map((kind) => ({
+  kind,
+  nodes: graph.nodes.filter((n) => n.kind === kind),
+}));
+const relations = [...new Set(graph.edges.map((e) => e.relation))].map((relation) => ({
+  relation,
+  edges: graph.edges.filter((e) => e.relation === relation),
+}));
+const kindTag = (kind: NodeKind) => s.kind[kind].toUpperCase();
+const summary = locale === 'bg' ? graph.accessible_summary.bg : graph.accessible_summary.en;
+const notice = locale === 'bg' ? graph.notice.bg : graph.notice.en;
+---
+
+<div
+  class="kg"
+  data-kg
+  data-say-match={s.demo.say.match}
+  data-say-neighbours={s.demo.say.neighbours}
+  data-say-impact={s.demo.say.impact}
+  data-say-path={s.demo.say.path}
+  data-say-no-path={s.demo.say.noPath}
+  data-say-same={s.demo.say.same}
+  data-say-cleared={s.demo.say.cleared}
+>
+  <p class="sample">
+    <strong>{s.sample}</strong>
+    {notice}
+  </p>
+
+  <div class="ui controls" role="group" aria-label={s.demo.controls}>
+    <p class="field search">
+      <label class="label" for="kg-q">
+        {s.demo.search}
+      </label>
+      <input id="kg-q" type="search" autocomplete="off" spellcheck="false" data-kg-q />
+    </p>
+    <fieldset class="field mode">
+      <legend class="label">{s.demo.mode.legend}</legend>
+      <span class="options">
+        <label>
+          <input type="radio" name="kg-mode" value="neighbours" checked data-kg-mode />
+          <span>{s.demo.mode.neighbours}</span>
+        </label>
+        <label>
+          <input type="radio" name="kg-mode" value="impact" data-kg-mode />
+          <span>{s.demo.mode.impact}</span>
+        </label>
+      </span>
+    </fieldset>
+    <fieldset class="field path">
+      <legend class="label">{s.demo.path.legend}</legend>
+      <span class="options">
+        {(['from', 'to'] as const).map((end) => (
+          <label>
+            <span class="label">{s.demo.path[end]}</span>
+            <select data-kg-end={end}>
+              <option value="">{s.demo.path.choose}</option>
+              {graph.nodes.map((n) => (
+                <option value={n.id}>{n.label}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+        <button type="button" class="clear" data-kg-clear>
+          {s.demo.path.clear}
+        </button>
+      </span>
+    </fieldset>
+  </div>
+
+  <figure class="figure" aria-labelledby="kg-figure-title">
+    <figcaption class="figure-head">
+      <span class="figure-title" id="kg-figure-title">
+        {s.demo.figure}
+      </span>
+      <ul role="list" class="legend">
+        <li>
+          <i class="lg-solid" aria-hidden="true"></i>
+          {s.demo.legend.extracted}
+        </li>
+        <li>
+          <i class="lg-dashed" aria-hidden="true"></i>
+          {s.demo.legend.illustrative}
+        </li>
+        <li>
+          <span aria-hidden="true">→</span> {s.demo.legend.direction}
+        </li>
+      </ul>
+    </figcaption>
+    <div class="canvas">
+      <svg
+        class="svg"
+        viewBox={`0 0 ${L.width} ${L.height}`}
+        width={L.width}
+        height={L.height}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g class="edges">
+          {L.edges.map((e) => (
+            <g
+              class:list={['edge', { 'is-illustrative': e.confidence === 'ILLUSTRATIVE' }]}
+              data-kg-edge={e.key}
+              data-source={e.source}
+              data-target={e.target}
+              data-relation={s.relation[e.relation]}
+            >
+              <path class="edge-line" d={e.d} />
+              <path class="edge-head" d={e.head} />
+            </g>
+          ))}
+        </g>
+        {L.nodes.map((n) => (
+          <g class:list={['node', `kind-${n.kind}`]} data-kg-node={n.id}>
+            <rect
+              class="node-ring"
+              x={n.x - 5}
+              y={n.y - 5}
+              width={NODE_W + 10}
+              height={NODE_H + 10}
+              rx="5"
+            />
+            <rect class="node-box" x={n.x} y={n.y} width={NODE_W} height={NODE_H} rx="3" />
+            <text class="node-tag" x={n.x + 10} y={n.y + 16}>
+              {kindTag(n.kind)}
+            </text>
+            <text class="node-label" x={n.x + 10} y={n.y + 35}>
+              {n.label}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  </figure>
+
+  <div class="ui panel">
+    <div class="nodes">
+      <h3 class="label" id="kg-nodes-h">
+        {s.demo.nodes}
+      </h3>
+      {clusters.map((c) => (
+        <div class="cluster">
+          <p class="cluster-name">{c.name}</p>
+          <ul role="list" class="node-list" aria-label={c.name}>
+            {c.nodes.map((n) => (
+              <li data-kg-item={n.id}>
+                <button
+                  type="button"
+                  class="node-btn"
+                  aria-pressed="false"
+                  data-kg-node={n.id}
+                  data-kg-find={`${n.label} ${n.path} ${s.kind[n.kind]} ${c.name}`.toLowerCase()}
+                >
+                  <span class="btn-label">{n.label}</span>
+                  <span class="btn-kind">{s.kind[n.kind]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <section class="details" aria-labelledby="kg-details-h">
+      <h3 class="label" id="kg-details-h">
+        {s.demo.details}
+      </h3>
+      <p class="hint" data-kg-hint>
+        {s.demo.hint}
+      </p>
+      {graph.nodes.map((n) => {
+        const impact = dependents(n.id, graph.edges);
+        return (
+          <div class="detail" data-kg-detail={n.id} hidden>
+            <p class="detail-name">{n.label}</p>
+            <dl class="facts">
+              <div>
+                <dt>{s.field.kind}</dt>
+                <dd>{s.kind[n.kind]}</dd>
+              </div>
+              <div>
+                <dt>{s.field.cluster}</dt>
+                <dd>{clusterName(n.cluster)}</dd>
+              </div>
+              <div>
+                <dt>{s.field.file}</dt>
+                <dd>
+                  <code>{n.path}</code>
+                </dd>
+              </div>
+              <div>
+                <dt>{s.field.dependsOn}</dt>
+                <dd>
+                  {outOf(n.id)
+                    .map((e) => hop(e, e.target))
+                    .join(', ') || s.field.none}
+                </dd>
+              </div>
+              <div>
+                <dt>{s.field.usedBy}</dt>
+                <dd>
+                  {into(n.id)
+                    .map((e) => `${label(e.source)} (${s.relation[e.relation]})`)
+                    .join(', ') || s.field.none}
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  {s.field.impact} ({impact.length})
+                </dt>
+                <dd>{names(impact)}</dd>
+              </div>
+            </dl>
+          </div>
+        );
+      })}
+      <div class="detail" data-kg-path-out hidden>
+        <p class="detail-name">{s.demo.path.result}</p>
+        <ol class="path-list" data-kg-path-list></ol>
+      </div>
+    </section>
+
+    <p class="status" role="status" data-kg-status></p>
+  </div>
+
+  <section class="text" aria-labelledby="kg-text-h">
+    <h3 class="text-title" id="kg-text-h">
+      {s.text.title}
+    </h3>
+    <p class="summary">{summary}</p>
+
+    <h4 class="label">{s.text.highlights}</h4>
+    <dl class="highlights">
+      {graph.accessible_summary.highlights.map((h) => (
+        <div>
+          <dt>{locale === 'bg' ? h.label_bg : h.label}</dt>
+          <dd>{locale === 'bg' ? h.bg : h.en}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <h4 class="label">{s.text.nodes}</h4>
+    {kinds.map((group) => (
+      <div>
+        <table>
+          <caption>
+            {s.kinds[group.kind]} ({group.nodes.length})
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{s.field.node}</th>
+              <th scope="col">{s.field.cluster}</th>
+              <th scope="col">{s.field.dependsOn}</th>
+              <th scope="col">{s.field.usedBy}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {group.nodes.map((n) => (
+              <tr>
+                <th scope="row">
+                  {n.label}
+                  <span class="row-file">
+                    <span class="visually-hidden">{s.field.file}:</span>
+                    <code>{n.path}</code>
+                  </span>
+                </th>
+                <td>{clusterName(n.cluster)}</td>
+                <td>{names(outOf(n.id).map((e) => e.target))}</td>
+                <td>{names(into(n.id).map((e) => e.source))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+
+    <h4 class="label">{s.text.edges}</h4>
+    {relations.map((group) => (
+      <div>
+        <table>
+          <caption>
+            {s.relation[group.relation]} ({group.edges.length})
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{s.field.from}</th>
+              <th scope="col">{s.field.to}</th>
+              <th scope="col">{s.field.marked}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {group.edges.map((e) => (
+              <tr>
+                <td>{label(e.source)}</td>
+                <td>{label(e.target)}</td>
+                <td>{s.confidence[e.confidence]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+  </section>
+</div>
+
+<script>
+  // The behaviour loads only when the demo nears the viewport (or something
+  // inside it takes focus first), so no other part of the page pays for it.
+  const root = document.querySelector<HTMLElement>('[data-kg]');
+  if (root) {
+    let loading: Promise<void> | undefined;
+    const load = () =>
+      (loading ??= import('@/scripts/knowledge-graph')
+        .then(({ init }) => init(root))
+        .catch(() => {
+          // The drawing and the text version stand without the controls.
+          root.dataset['failed'] = '';
+        }));
+    root.addEventListener('focusin', load, { once: true });
+    if ('IntersectionObserver' in window) {
+      const near = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          near.disconnect();
+          load();
+        },
+        { rootMargin: '400px 0px' },
+      );
+      near.observe(root);
+    } else load();
+  }
+</script>
+
+<style>
+  .kg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+    container-type: inline-size;
+  }
+
+  .sample {
+    padding: var(--space-xs) var(--space-s);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--signal);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+    color: var(--fg-2);
+    font-size: var(--text-caption);
+    line-height: 1.6;
+    max-width: var(--measure);
+  }
+
+  .sample strong {
+    display: block;
+    color: var(--fg);
+    font-weight: var(--w-bold);
+  }
+
+  /* Without JavaScript the controls would do nothing: they are not shown. */
+  :global(html:not([data-js])) .ui,
+  .kg[data-failed] .ui {
+    display: none;
+  }
+
+  /* ---------- Controls ---------- */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-s) var(--space-m);
+    padding: var(--space-s);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .field > .label,
+  .field legend {
+    color: var(--fg-3);
+    padding: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
+  .options label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: var(--fg-2);
+    font-size: var(--text-caption);
+  }
+
+  input[type='search'],
+  select {
+    min-height: 44px;
+    width: 12rem;
+    max-width: 100%;
+    padding: 0 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+    background: var(--ink-0);
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--text-caption);
+  }
+
+  input[type='radio'] {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--signal);
+  }
+
+  .clear {
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--fg-2);
+    font-family: var(--ff-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .clear:is(:hover, :focus-visible) {
+    color: var(--fg);
+    border-color: var(--fg-3);
+  }
+
+  /* ---------- Drawing (only where its text stays legible) ---------- */
+  .figure {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--ink-deep);
+  }
+
+  .figure-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-m);
+    padding: var(--space-xs) var(--space-m);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .figure-title {
+    font-family: var(--ff-display);
+    font-stretch: var(--wide-2);
+    font-weight: var(--w-semibold);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem var(--space-m);
+    font-size: var(--text-label);
+    color: var(--fg-3);
+  }
+
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .legend i {
+    width: 22px;
+    border-top: 1.5px solid var(--steel);
+  }
+
+  .legend .lg-dashed {
+    border-top-style: dashed;
+  }
+
+  .canvas {
+    display: none;
+    padding: var(--space-s);
+    background:
+      linear-gradient(to right, oklch(0.6 0.02 245 / 0.045) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(to bottom, oklch(0.6 0.02 245 / 0.045) 1px, transparent 1px) 0 0 / 24px 24px;
+  }
+
+  @container (min-width: 46rem) {
+    .canvas {
+      display: block;
+    }
+  }
+
+  .svg {
+    display: block;
+    width: 100%;
+    max-width: 82rem;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .edge-line,
+  .edge-head {
+    fill: none;
+    stroke: var(--steel-dim);
+    stroke-width: 1.3;
+  }
+
+  .edge-head {
+    stroke: var(--steel);
+  }
+
+  .is-illustrative .edge-line {
+    stroke-dasharray: 5 4;
+  }
+
+  .node-box {
+    fill: var(--ink-1);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+
+  .kind-adapter .node-box {
+    fill: var(--ink-deep);
+  }
+
+  .kind-schema .node-box,
+  .kind-record .node-box {
+    fill: var(--ink-2);
+  }
+
+  .node-ring {
+    fill: none;
+    stroke: none;
+  }
+
+  .node-tag {
+    font-family: var(--ff-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    fill: var(--fg-3);
+  }
+
+  .node-label {
+    font-family: var(--ff-body);
+    font-size: 14.5px;
+    font-weight: var(--w-medium);
+    fill: var(--fg);
+  }
+
+  .kg[data-ready] .node {
+    cursor: pointer;
+  }
+
+  /*
+   * States (set by the script). Weight, rings and dashes carry them, colour
+   * only adds to that: a selected node has a second ring, a lit node and
+   * edge a heavier stroke, everything else is faded.
+   */
+  .kg[data-active] :is(.node, .edge):not(.is-lit) {
+    opacity: 0.28;
+  }
+
+  .node.is-lit .node-box,
+  .node.is-hover .node-box {
+    stroke: var(--fg);
+    stroke-width: 2;
+  }
+
+  .node.is-selected .node-ring {
+    stroke: var(--signal);
+    stroke-width: 2;
+  }
+
+  .node.is-selected .node-box {
+    stroke: var(--signal);
+  }
+
+  .edge.is-lit :is(.edge-line, .edge-head) {
+    stroke: var(--fg);
+    stroke-width: 2.4;
+  }
+
+  .node.is-filtered {
+    opacity: 0.18;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .node,
+    .edge,
+    .node-box {
+      transition:
+        opacity var(--dur-ui) var(--ease-out),
+        stroke var(--dur-ui) var(--ease-out);
+    }
+  }
+
+  /* ---------- Panel: the node buttons, the details, the status ---------- */
+  .panel {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  @container (min-width: 46rem) {
+    .panel {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: start;
+    }
+    .status {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .nodes {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .cluster-name {
+    font-size: var(--text-caption);
+    color: var(--fg-3);
+  }
+
+  .node-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-top: 0.35rem;
+  }
+
+  .node-list li[hidden] {
+    display: none;
+  }
+
+  .node-btn {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+    color: var(--fg-2);
+    font: inherit;
+    font-size: var(--text-caption);
+    text-align: left;
+    cursor: pointer;
+    align-items: center;
+  }
+
+  .btn-kind {
+    font-family: var(--ff-mono);
+    font-size: var(--text-label);
+    color: var(--fg-3);
+  }
+
+  .node-btn:is(:hover, :focus-visible, .is-hover) {
+    color: var(--fg);
+    border-color: var(--fg-3);
+  }
+
+  /* Lit: a heavier frame and a leading bar. Pressed: the signal frame and a filled bar. */
+  .node-btn[data-lit] {
+    color: var(--fg);
+    border-color: var(--fg);
+    box-shadow: inset 3px 0 0 var(--fg-3);
+  }
+
+  .node-btn[aria-pressed='true'] {
+    color: var(--fg);
+    border: 2px solid var(--signal);
+    box-shadow: inset 5px 0 0 var(--signal);
+    font-weight: var(--w-semibold);
+  }
+
+  .details {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-s);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+    min-height: 12rem;
+  }
+
+  .hint {
+    color: var(--fg-3);
+    font-size: var(--text-caption);
+  }
+
+  .detail-name {
+    font-family: var(--ff-display);
+    font-stretch: var(--wide-1);
+    font-weight: var(--w-semibold);
+    color: var(--fg);
+  }
+
+  .facts {
+    display: grid;
+    gap: 0.45rem;
+    font-size: var(--text-caption);
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 2fr) 5fr;
+    gap: var(--space-xs);
+  }
+
+  .facts dt {
+    color: var(--fg-3);
+  }
+
+  .facts dd {
+    color: var(--fg-2);
+    overflow-wrap: anywhere;
+  }
+
+  code {
+    font-family: var(--ff-mono);
+    font-size: 0.9em;
+  }
+
+  .path-list {
+    display: grid;
+    gap: 0.35rem;
+    padding-left: 1.3rem;
+    font-size: var(--text-caption);
+    color: var(--fg-2);
+  }
+
+  .status {
+    min-height: 1.6em;
+    font-family: var(--ff-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.04em;
+    color: var(--fg-2);
+  }
+
+  /* ---------- Text version ---------- */
+  .text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .text-title {
+    font-size: var(--step-1);
+    font-stretch: var(--wide-1);
+  }
+
+  .summary {
+    max-width: var(--measure);
+    color: var(--fg-2);
+  }
+
+  .text h4 {
+    margin-top: var(--space-xs);
+    color: var(--fg-3);
+  }
+
+  .highlights {
+    display: grid;
+    gap: var(--space-xs);
+    max-width: var(--measure);
+  }
+
+  .highlights dt {
+    color: var(--fg);
+    font-weight: var(--w-semibold);
+  }
+
+  .highlights dd {
+    color: var(--fg-2);
+    font-size: var(--text-caption);
+  }
+
+  /* Cells wrap instead of scrolling: no scroll region to reach by keyboard. */
+  table {
+    overflow-wrap: anywhere;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-caption);
+  }
+
+  caption {
+    padding-bottom: 0.4rem;
+    text-align: left;
+    color: var(--fg);
+    font-weight: var(--w-semibold);
+  }
+
+  :is(th, td) {
+    padding: 0.45rem 0.7rem 0.45rem 0;
+    border-bottom: 1px solid var(--line-soft);
+    text-align: left;
+    vertical-align: top;
+    color: var(--fg-2);
+  }
+
+  .row-file {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--fg-3);
+    font-weight: 450;
+    overflow-wrap: anywhere;
+  }
+
+  thead th {
+    font-family: var(--ff-mono);
+    font-weight: 450;
+    text-transform: uppercase;
+    letter-spacing: var(--track-label);
+    font-size: var(--text-label);
+    color: var(--fg-3);
+  }
+
+  @container (max-width: 30rem) {
+    thead th {
+      letter-spacing: 0.02em;
+    }
+  }
+
+  tbody th {
+    color: var(--fg);
+    font-weight: var(--w-medium);
+  }
+</style>

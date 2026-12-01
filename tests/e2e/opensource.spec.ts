@@ -5,6 +5,10 @@ import { localize, locales } from './routes';
 // The blueprint is published three ways (rendered page, download, copy) from
 // one file; all three must carry exactly that file.
 const source = readFileSync(new URL('../../blueprint/CLAUDE.md', import.meta.url), 'utf8');
+const mirror = JSON.parse(
+  readFileSync(new URL('../../scripts/blueprint-mirror.json', import.meta.url), 'utf8'),
+) as { commit: string; files: Record<string, string> };
+const shortSha = mirror.commit.slice(0, 7);
 
 test('the download is the blueprint file, byte for byte', async ({ request }) => {
   const response = await request.get('/open-source/CLAUDE.md');
@@ -62,6 +66,29 @@ for (const locale of locales) {
       await page.goto(localize('/open-source/blueprint', locale));
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('article[lang="en"] h1')).toContainText('CLAUDE.md');
+      await expect(page.locator('.mirror-meta')).toContainText(shortSha);
+      expect(await page.locator('.toc-list a[href^="#"]').count()).toBeGreaterThan(5);
+      await expect(page.locator('.companion-list a[href*="PROFILES.md"]')).toBeVisible();
+      await expect(page.locator('.companion-list a[href*="MANAGERS.md"]')).toBeVisible();
+    });
+
+    test('presents framework architecture, pinned revision, boundaries and honest repo licenses', async ({
+      page,
+    }) => {
+      await page.goto(localize('/open-source', locale));
+      const blueprintSection = page.locator('#blueprint');
+      await expect(blueprintSection).toContainText(shortSha);
+      await expect(blueprintSection.locator('.arch-card')).toHaveCount(3);
+      await expect(blueprintSection.locator('.bounds-list li')).toHaveCount(3);
+      await expect(
+        blueprintSection.locator('.companion-links a[href*="MANAGERS.md"]'),
+      ).toBeVisible();
+      // Malrynth is public without an open-source license and must be labelled honestly.
+      const malrynthRow = page.locator('#repositories li.repo', { hasText: 'malrynth' });
+      await expect(malrynthRow).toBeVisible();
+      await expect(malrynthRow).toContainText(
+        locale === 'en' ? 'No license: all rights reserved' : 'Без лиценз: всички права запазени',
+      );
     });
   });
 }

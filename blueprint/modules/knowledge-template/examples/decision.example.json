@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dec-example-code-only-default",
+  "kind": "decision",
+  "title": "Use local deterministic code-only graph extraction by default",
+  "summary": "Run Graphify with --code-only and stripped LLM API environment variables so local refreshes are fast, offline, and incur zero hidden API spend.",
+  "status": "verified",
+  "scope": {
+    "level": "cross-project",
+    "project_id": null,
+    "tags": ["architecture", "local-first"]
+  },
+  "owner": "maintainer",
+  "created_at_utc": "2026-12-01T12:00:00Z",
+  "updated_at_utc": "2026-12-01T12:00:00Z",
+  "provenance": {
+    "source_type": "adr",
+    "references": ["README.md", "config/knowledge.example.json"],
+    "git_commit": null,
+    "git_branch": "main",
+    "device_id": "example-workstation",
+    "provider": "manual"
+  },
+  "retention": { "policy": "permanent", "review_after_utc": null },
+  "supersedes": null,
+  "superseded_by": null,
+  "untrusted_data": true
+}

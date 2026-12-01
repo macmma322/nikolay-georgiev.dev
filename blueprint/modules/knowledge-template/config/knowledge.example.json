@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "device": {
+    "device_id": "example-workstation",
+    "platform": "linux",
+    "role": "workstation"
+  },
+  "knowledge_repo": {
+    "local_path": "./my-private-knowledge-repo",
+    "remote_name": "origin",
+    "branch": "main",
+    "auto_sync": true,
+    "sync_interval_minutes": 15,
+    "push_max_retries": 3,
+    "require_private_remote_ack": true
+  },
+  "cache": {
+    "root_path": "./.ks-cache",
+    "stale_lock_seconds": 900,
+    "max_graph_bytes": 52428800,
+    "extract_timeout_seconds": 180
+  },
+  "graphify": {
+    "binary": "graphify",
+    "pinned_version": "0.9.124",
+    "mode": "code-only",
+    "primary_query_path": "local-cli",
+    "strip_llm_env_vars": true,
+    "allow_semantic_backend": false,
+    "semantic_backend": null,
+    "semantic_allowed_projects": [],
+    "default_query_budget_tokens": 800,
+    "max_query_budget_tokens": 2000,
+    "default_query_depth": 2
+  },
+  "lifecycle": {
+    "checkpoint_debounce_seconds": 120,
+    "recovery_checkpoint_interval_seconds": 600,
+    "auto_refresh_on_session_start": true,
+    "auto_refresh_on_session_end": true,
+    "auto_sync_on_session_start": true,
+    "auto_sync_on_session_end": true,
+    "session_load_max_records": 8,
+    "session_load_max_chars": 4000,
+    "hook_stdout_max_chars": 1200
+  },
+  "security": {
+    "max_file_size_bytes": 2097152,
+    "forbid_symlinks_outside_root": true,
+    "run_gitleaks_if_available": true,
+    "block_on_secret_findings": true,
+    "tag_prompt_injection": true,
+    "redact_absolute_paths": true
+  },
+  "projects": [
+    {
+      "project_id": "example-web-app",
+      "display_name": "Example Web Application",
+      "canonical_repo": "https://github.com/example-org/example-web-app",
+      "local_root": null,
+      "adoption_status": "opt-in-planned",
+      "visibility": "public",
+      "client_confidential": false,
+      "allow_shared_graph_snapshot": false,
+      "include_subpaths": ["src", "scripts"],
+      "doc_extensions": [".md", ".mdx"]
+    }
+  ]
+}

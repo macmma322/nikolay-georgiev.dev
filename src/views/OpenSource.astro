@@ -5,19 +5,25 @@ import CopyButton from '@/components/ui/CopyButton.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import CreditList from '@/components/work/CreditList.astro';
 import blueprint from '../../blueprint/CLAUDE.md?raw';
+import mirror from '../../scripts/blueprint-mirror.json';
 import { site } from '@/data/site';
 import { BLUEPRINT_REPO, credits, repos } from '@/data/open-source';
 import { useI18n } from '@/i18n';
+import { knowledgeGraph } from '@/i18n/ui/knowledgegraph';
 import { openSource } from '@/i18n/ui/opensource';
 import { getProjects } from '@/lib/projects';
 
 const { locale, t, href } = useI18n(Astro);
 const u = t(openSource);
+const kg = t(knowledgeGraph);
 const b = u.blueprint;
 const q = b.quick;
+const adv = b.advanced;
+const shortSha = mirror.commit.slice(0, 7);
+const mirroredCount = Object.keys(mirror.files).length;
 
 // The setup guide in the reader's language; commands are the same everywhere.
-const setupGuide = `${BLUEPRINT_REPO}/blob/main/${locale === 'bg' ? 'SETUP.bg.md' : 'SETUP.md'}`;
+const setupGuide = `${BLUEPRINT_REPO}/blob/${mirror.commit}/${locale === 'bg' ? 'SETUP.bg.md' : 'SETUP.md'}`;
 const RAW = `${BLUEPRINT_REPO.replace('github.com', 'raw.githubusercontent.com')}/main/CLAUDE.md`;
 // Kept in step with blueprint/SETUP.md (step 2); neither overwrites a CLAUDE.md.
 const commands = [
@@ -31,6 +37,20 @@ const commands = [
     label: 'Windows PowerShell',
     text: `if (-not (Test-Path CLAUDE.md)) { Invoke-WebRequest ${RAW} -OutFile CLAUDE.md }`,
   },
+];
+const cloneCmd = `git clone ${BLUEPRINT_REPO}.git`;
+const pinnedManagersCmd = `git -C engineering-blueprint checkout ${mirror.commit}`;
+const companionDocs = [
+  { name: 'PROFILES.md', path: 'PROFILES.md' },
+  { name: 'WORKFLOWS.md', path: 'WORKFLOWS.md' },
+  {
+    name: locale === 'bg' ? 'CAPABILITIES.bg.md' : 'CAPABILITIES.md',
+    path: locale === 'bg' ? 'CAPABILITIES.bg.md' : 'CAPABILITIES.md',
+  },
+  { name: 'MANAGERS.md', path: 'MANAGERS.md' },
+  { name: 'MANIFEST.example.json', path: 'MANIFEST.example.json' },
+  { name: 'AGENTS.example.md', path: 'AGENTS.example.md' },
+  { name: 'GEMINI.example.md', path: 'GEMINI.example.md' },
 ];
 
 // Top-level "## N. Title" headings of the blueprint, listed as its contents.
@@ -79,19 +99,27 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
         <dl class="facts">
           <div>
             <dt class="label">{b.facts.format}</dt>
-            <dd>Markdown</dd>
+            <dd>{b.facts.formatValue}</dd>
           </div>
           <div>
             <dt class="label">{b.facts.license}</dt>
             <dd>MIT</dd>
           </div>
           <div>
-            <dt class="label">{b.facts.language}</dt>
-            <dd>{b.facts.english}</dd>
+            <dt class="label">{b.facts.providers}</dt>
+            <dd>{b.facts.providersValue}</dd>
           </div>
           <div>
             <dt class="label">{b.facts.sections}</dt>
             <dd>{sections.length}</dd>
+          </div>
+          <div>
+            <dt class="label">{b.facts.mirror}</dt>
+            <dd>
+              <a class="sha-link" href={`${BLUEPRINT_REPO}/tree/${mirror.commit}`} rel="noopener">
+                <code>{shortSha}</code> · {mirroredCount}
+              </a>
+            </dd>
           </div>
         </dl>
 
@@ -160,6 +188,68 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
         </p>
       </div>
     </div>
+
+    <div class="arch-plate reveal" aria-labelledby="g-blueprint-arch">
+      <div class="arch-head">
+        <h3 class="sub" id="g-blueprint-arch">
+          {b.architecture.title}
+        </h3>
+        <p class="note">{b.architecture.lede}</p>
+      </div>
+      <ol role="list" class="arch-grid">
+        {b.architecture.layers.map((layer) => (
+          <li class="arch-card">
+            <p class="label">
+              {layer.code} · {layer.name}
+            </p>
+            <p class="arch-files">
+              <code>{layer.files}</code>
+            </p>
+            <p class="arch-detail">{layer.detail}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="arch-split">
+        <div class="adv-box">
+          <h4 class="label">{adv.title}</h4>
+          <p class="arch-detail">{adv.lede}</p>
+          <div class="cmd-row">
+            <p class="label">{adv.cloneLabel}</p>
+            <pre class="cmd"><code>{cloneCmd}</code></pre>
+            <CopyButton value={cloneCmd} label={adv.copyClone} />
+          </div>
+          <div class="cmd-row">
+            <p class="label">{adv.managersLabel}</p>
+            <pre class="cmd"><code>{pinnedManagersCmd}</code></pre>
+            <CopyButton value={pinnedManagersCmd} label={adv.copyManagers} />
+          </div>
+          <p class="label docs-label">{adv.docsTitle}</p>
+          <ul role="list" class="companion-links">
+            {companionDocs.map((doc) => (
+              <li>
+                <a href={`${BLUEPRINT_REPO}/blob/${mirror.commit}/${doc.path}`} rel="noopener">
+                  {doc.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="bounds-box">
+          <h4 class="label">{b.boundaries.title}</h4>
+          <ul role="list" class="bounds-list">
+            {b.boundaries.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="kg-link">
+      {kg.link.text} <a href={href('/open-source/knowledge-graph')}>{kg.link.cta}</a>
+    </p>
   </section>
 
   <section id="repositories" class="container group" aria-labelledby="g-repos">
@@ -238,6 +328,22 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
 </BaseLayout>
 
 <style>
+  .kg-link {
+    margin-top: var(--space-m);
+    max-width: var(--measure);
+    font-size: var(--text-caption);
+    color: var(--fg-3);
+  }
+
+  .kg-link a {
+    color: var(--fg-2);
+    text-decoration-color: var(--line-strong);
+  }
+
+  .kg-link a:is(:hover, :focus-visible) {
+    color: var(--fg);
+  }
+
   .intro {
     padding-top: var(--space-2xl);
     padding-bottom: var(--space-l);
@@ -491,6 +597,139 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
     max-width: 62ch;
     font-size: var(--text-caption);
     color: var(--fg-3);
+  }
+
+  .sha-link {
+    color: var(--fg);
+    text-decoration-color: var(--line-strong);
+  }
+
+  .sha-link code {
+    font-family: var(--ff-mono);
+    font-size: 0.9em;
+  }
+
+  /* ---------- Framework architecture plate & adoption boundary ---------- */
+  .arch-plate {
+    margin-top: var(--space-xl);
+    padding: var(--space-l);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .arch-head .sub {
+    margin-top: 0;
+  }
+
+  .arch-grid {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  @media (min-width: 60rem) {
+    .arch-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .arch-card {
+    padding: var(--space-m);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-s);
+    background: var(--ink-0);
+    display: grid;
+    gap: var(--space-2xs);
+    align-content: start;
+  }
+
+  .arch-files code {
+    font-family: var(--ff-mono);
+    font-size: var(--text-label);
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+
+  .arch-detail {
+    color: var(--fg-2);
+    font-size: var(--text-caption);
+    line-height: 1.55;
+  }
+
+  .arch-split {
+    display: grid;
+    gap: var(--space-l);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--line-soft);
+  }
+
+  @media (min-width: 60rem) {
+    .arch-split {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
+    }
+  }
+
+  .adv-box,
+  .bounds-box {
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .cmd-row {
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .docs-label {
+    margin-top: var(--space-2xs);
+  }
+
+  .companion-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .companion-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.7rem;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-s);
+    background: var(--ink-0);
+    font-family: var(--ff-mono);
+    font-size: var(--text-label);
+    color: var(--fg-2);
+    text-decoration: none;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .companion-links a:is(:hover, :focus-visible) {
+    border-color: var(--line-strong);
+    color: var(--fg);
+  }
+
+  .bounds-list {
+    display: grid;
+    gap: var(--space-s);
+    color: var(--fg-2);
+    font-size: var(--text-caption);
+    line-height: 1.55;
+  }
+
+  .bounds-list li {
+    padding-left: var(--space-s);
+    border-left: 1px solid var(--line-strong);
   }
 
   /* ---------- Repositories ---------- */

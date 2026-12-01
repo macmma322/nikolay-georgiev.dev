@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "id": "hnd-example-session-transfer",
+  "kind": "handoff",
+  "title": "Cross-provider task handoff example",
+  "summary": "Transfers verified commit SHA, test evidence, and next step cleanly between Claude Code, Codex CLI, and Gemini CLI.",
+  "status": "observed",
+  "scope": { "level": "project", "project_id": "example-web-app", "tags": ["handoff"] },
+  "owner": "maintainer",
+  "created_at_utc": "2026-12-01T12:00:00Z",
+  "updated_at_utc": "2026-12-01T12:00:00Z",
+  "provenance": {
+    "source_type": "session",
+    "references": ["README.md"],
+    "git_commit": null,
+    "git_branch": "main",
+    "device_id": "example-workstation",
+    "provider": "codex"
+  },
+  "retention": { "policy": "review-90d", "review_after_utc": "2027-03-01T00:00:00Z" },
+  "supersedes": null,
+  "superseded_by": null,
+  "untrusted_data": true
+}
