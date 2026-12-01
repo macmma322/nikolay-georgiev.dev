@@ -571,6 +571,24 @@ export const credits: readonly CreditGroup[] = [
     ],
   },
   {
+    // Not a case study: the engineering tooling behind the Engineering Blueprint's knowledge template.
+    project: 'engineering-knowledge',
+    name: 'Engineering Blueprint',
+    items: [
+      {
+        name: 'Graphify',
+        by: 'Graphify Labs and contributors',
+        url: 'https://github.com/Graphify-Labs/graphify',
+        license: 'Apache-2.0',
+        kind: 'used',
+        use: {
+          en: 'Builds the deterministic, local code graphs the knowledge system queries (pinned 0.9.124, installed separately; no code included in the template).',
+          bg: 'Изгражда детерминистичните локални графи на кода, по които търси системата за знания (фиксирана версия 0.9.124, инсталира се отделно; шаблонът не включва код от нея).',
+        },
+      },
+    ],
+  },
+  {
     project: 'site',
     name: 'nikolay-georgiev.dev',
     items: [

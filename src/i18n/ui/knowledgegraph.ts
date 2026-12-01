@@ -300,8 +300,8 @@ export const knowledgeGraph = {
     title: { en: 'Adopt the template', bg: 'Възприемане на шаблона' },
     steps: [
       {
-        en: 'Read the template’s README and adoption guide in the Engineering Blueprint repository. The template is proposed in pull request 5 and is not merged yet.',
-        bg: 'Прочетете README и ръководството за възприемане на шаблона в хранилището на Engineering Blueprint. Шаблонът е предложен в pull request 5 и още не е слят.',
+        en: 'Read the template’s README and adoption guide in the Engineering Blueprint repository, under modules/knowledge-template.',
+        bg: 'Прочетете README и ръководството за възприемане на шаблона в хранилището на Engineering Blueprint, в modules/knowledge-template.',
       },
       {
         en: 'Create a dedicated private repository for the knowledge records. Never use a working code repository for this.',
@@ -316,14 +316,14 @@ export const knowledgeGraph = {
         bg: 'Планирайте жизнения цикъл за един проект, прегледайте плана и тогава го приложете. Добавяйте останалите устройства едно по едно.',
       },
     ],
-    pr: { en: 'Template pull request on GitHub', bg: 'Pull request на шаблона в GitHub' },
+    pr: { en: 'The template on GitHub', bg: 'Шаблонът в GitHub' },
     body: {
       en: 'The system is packaged as an opt-in, MIT-licensed template: example configuration, JSON schemas for records and graph metadata, adapter fragments for Claude Code, Codex CLI and Gemini CLI, and this static demo.',
       bg: 'Системата е оформена като шаблон по избор под лиценз MIT: примерна конфигурация, JSON схеми за записите и метаданните на графа, фрагменти за адаптери за Claude Code, Codex CLI и Gemini CLI и тази статична демонстрация.',
     },
     proposed: {
-      en: 'Template proposed in the Engineering Blueprint.',
-      bg: 'Шаблонът е предложен в Engineering Blueprint.',
+      en: 'Template published in the Engineering Blueprint.',
+      bg: 'Шаблонът е публикуван в Engineering Blueprint.',
     },
     source: { en: 'Engineering Blueprint on GitHub', bg: 'Engineering Blueprint в GitHub' },
     credit: {
@@ -335,8 +335,8 @@ export const knowledgeGraph = {
   /** The discreet link on the Open source page. */
   link: {
     text: {
-      en: 'Also proposed in the Engineering Blueprint: a local-first knowledge template.',
-      bg: 'В Engineering Blueprint е предложен и шаблон за локална база от знания.',
+      en: 'Also in the Engineering Blueprint: a local-first knowledge template.',
+      bg: 'В Engineering Blueprint има и шаблон за локална база от знания.',
     },
     cta: {
       en: 'See the illustrative knowledge graph',

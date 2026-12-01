@@ -128,13 +128,15 @@ for (const locale of locales) {
       await expect(text.locator('tbody tr')).toHaveCount(graph.nodes.length + graph.edges.length);
     });
 
-    test('has the topic sections and links the template proposal', async ({ page }) => {
+    test('has the topic sections and links the published template', async ({ page }) => {
       await page.goto(localize(PAGE, locale));
       for (const id of ['parts', 'lifecycle', 'sessions', 'capabilities'])
         await expect(page.locator(`#${id} li.part`)).toHaveCount(id === 'parts' ? 5 : 3);
       await expect(page.locator('#template ol.steps li')).toHaveCount(4);
       await expect(
-        page.locator('main a[href="https://github.com/macmma322/engineering-blueprint/pull/5"]'),
+        page.locator(
+          'main a[href^="https://github.com/macmma322/engineering-blueprint/tree/"][href$="/modules/knowledge-template"]',
+        ),
       ).toBeVisible();
     });
 

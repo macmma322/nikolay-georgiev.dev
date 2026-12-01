@@ -4,6 +4,7 @@ import Button from '@/components/ui/Button.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import KnowledgeGraph from '@/components/diagrams/KnowledgeGraph.astro';
 import { BLUEPRINT_REPO } from '@/data/open-source';
+import mirror from '../../scripts/blueprint-mirror.json';
 import { useI18n } from '@/i18n';
 import { knowledgeGraph } from '@/i18n/ui/knowledgegraph';
 import { openSource } from '@/i18n/ui/opensource';
@@ -11,7 +12,8 @@ import { openSource } from '@/i18n/ui/opensource';
 const { t, href } = useI18n(Astro);
 const s = t(knowledgeGraph);
 const back = t(openSource).reader.back;
-const TEMPLATE_PR = `${BLUEPRINT_REPO}/pull/5`;
+// The published template at the exact Blueprint revision this site mirrors.
+const TEMPLATE_PR = `${BLUEPRINT_REPO}/tree/${mirror.commit}/modules/knowledge-template`;
 // The three added topic sections share the layout of "How it works".
 const topics = [
   { id: 'lifecycle', s: s.lifecycle },
