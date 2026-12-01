@@ -2,14 +2,33 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Button from '@/components/ui/Button.astro';
 import CopyButton from '@/components/ui/CopyButton.astro';
-import { Content } from '../../blueprint/CLAUDE.md';
+import { Content, getHeadings } from '../../blueprint/CLAUDE.md';
 import raw from '../../blueprint/CLAUDE.md?raw';
+import mirror from '../../scripts/blueprint-mirror.json';
 import { BLUEPRINT_REPO } from '@/data/open-source';
 import { useI18n } from '@/i18n';
 import { openSource } from '@/i18n/ui/opensource';
 
-const { t, href } = useI18n(Astro);
+const { locale, t, href } = useI18n(Astro);
 const u = t(openSource);
+const shortSha = mirror.commit.slice(0, 7);
+const headings = getHeadings().filter((h) => h.depth === 2);
+const companionDocs = [
+  { name: 'PROFILES.md', path: 'PROFILES.md' },
+  { name: 'WORKFLOWS.md', path: 'WORKFLOWS.md' },
+  {
+    name: locale === 'bg' ? 'CAPABILITIES.bg.md' : 'CAPABILITIES.md',
+    path: locale === 'bg' ? 'CAPABILITIES.bg.md' : 'CAPABILITIES.md',
+  },
+  { name: 'MANAGERS.md', path: 'MANAGERS.md' },
+  { name: 'MANIFEST.example.json', path: 'MANIFEST.example.json' },
+  {
+    name: locale === 'bg' ? 'SETUP.bg.md' : 'SETUP.md',
+    path: locale === 'bg' ? 'SETUP.bg.md' : 'SETUP.md',
+  },
+  { name: 'AGENTS.example.md', path: 'AGENTS.example.md' },
+  { name: 'GEMINI.example.md', path: 'GEMINI.example.md' },
+];
 ---
 
 <BaseLayout>
@@ -19,6 +38,14 @@ const u = t(openSource);
         <span aria-hidden="true">←</span>
         {u.reader.back}
       </a>
+      <p class="mirror-meta label">
+        <span>{u.reader.mirrorLabel}:</span>
+        <a href={`${BLUEPRINT_REPO}/tree/${mirror.commit}`} rel="noopener">
+          <code>{shortSha}</code>
+        </a>
+        <span>·</span>
+        <a href="/open-source/LICENSE.txt">MIT</a>
+      </p>
     </nav>
     {u.reader.englishOnly && (
       <p class="note" data-vt-lang="lede">
@@ -35,6 +62,32 @@ const u = t(openSource);
       </Button>
     </div>
 
+    <div class="reader-meta">
+      <nav class="doc-nav" aria-label={u.reader.tocLabel}>
+        <p class="label">{u.reader.tocLabel}</p>
+        <ol role="list" class="toc-list" lang="en">
+          {headings.map((h) => (
+            <li>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <nav class="companion-nav" aria-label={u.reader.companionLabel}>
+        <p class="label">{u.reader.companionLabel}</p>
+        <ul role="list" class="companion-list">
+          {companionDocs.map((doc) => (
+            <li>
+              <a href={`${BLUEPRINT_REPO}/blob/${mirror.commit}/${doc.path}`} rel="noopener">
+                {doc.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+
     {/* The document is English in both locales; its own H1 is the page's H1. */}
     <article class="doc" lang="en">
       <Content />
@@ -45,7 +98,15 @@ const u = t(openSource);
 <style>
   .reader {
     padding-top: var(--space-xl);
-    max-width: 52rem;
+    max-width: 56rem;
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
   }
 
   .back {
@@ -60,6 +121,27 @@ const u = t(openSource);
     color: var(--fg);
   }
 
+  .mirror-meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--fg-3);
+  }
+
+  .mirror-meta a {
+    color: var(--fg-2);
+    text-decoration-color: var(--line-strong);
+  }
+
+  .mirror-meta a:is(:hover, :focus-visible) {
+    color: var(--fg);
+  }
+
+  .mirror-meta code {
+    font-family: var(--ff-mono);
+  }
+
   .note {
     margin-top: var(--space-s);
     color: var(--fg-3);
@@ -72,6 +154,72 @@ const u = t(openSource);
     gap: var(--space-xs);
     padding-block: var(--space-m) var(--space-l);
     border-bottom: 1px solid var(--line-soft);
+  }
+
+  .reader-meta {
+    margin-top: var(--space-m);
+    padding: var(--space-m);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .toc-list {
+    margin-top: var(--space-xs);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.2rem var(--space-m);
+  }
+
+  .toc-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: var(--text-caption);
+    color: var(--fg-2);
+    text-decoration: none;
+  }
+
+  .toc-list a:is(:hover, :focus-visible) {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+  }
+
+  .companion-nav {
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .companion-list {
+    margin-top: var(--space-xs);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .companion-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.7rem;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-s);
+    background: var(--ink-0);
+    font-family: var(--ff-mono);
+    font-size: var(--text-label);
+    color: var(--fg-2);
+    text-decoration: none;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .companion-list a:is(:hover, :focus-visible) {
+    border-color: var(--line-strong);
+    color: var(--fg);
   }
 
   /* ---------- The Markdown, set as a readable technical document ---------- */
@@ -98,6 +246,7 @@ const u = t(openSource);
     font-stretch: var(--wide-2);
     font-weight: var(--w-bold);
     color: var(--fg);
+    scroll-margin-top: var(--space-xl);
   }
 
   .doc :global(h3) {
@@ -182,7 +331,8 @@ const u = t(openSource);
       animation: m-wipe var(--type-dur) var(--type-ease) backwards;
     }
     .note,
-    .actions {
+    .actions,
+    .reader-meta {
       animation: m-up var(--dur-content) var(--ease-out-expo) 160ms backwards;
     }
     .doc {
@@ -190,7 +340,7 @@ const u = t(openSource);
     }
   }
 
-  :global(:root[data-lang-switch]) :is(.back, .note, .actions, .doc) {
+  :global(:root[data-lang-switch]) :is(.back, .note, .actions, .reader-meta, .doc) {
     animation: none;
   }
 </style>
