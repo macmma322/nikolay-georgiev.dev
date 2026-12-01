@@ -85,8 +85,8 @@ export const knowledgeGraph = {
         code: '01',
         title: { en: 'Plan first', bg: 'Първо план' },
         body: {
-          en: 'Without applying, the command only reports what each step would do: purpose and constraints, repository identity, registry entry, blueprint adoption, provider instruction files, capability profile and plan, proportional documentation, code graph, hooks and sync, and an initial roadmap with decision history.',
-          bg: 'Без прилагане командата само показва какво би направила всяка стъпка: цел и ограничения, идентичност на хранилището, запис в регистъра, възприемане на Engineering Blueprint, инструкции за доставчиците на AI, профил и план за възможности, пропорционална документация, граф на кода, куки и синхронизация, първоначална пътна карта с история на решенията.',
+          en: 'Without applying, the command only reports what each step would do: purpose and constraints, repository identity, registry entry, blueprint adoption, provider instruction files, capability profile, capability plan, proportional documentation, code graph, hooks and sync, and an initial roadmap with decision history.',
+          bg: 'Без прилагане командата само показва какво би направила всяка стъпка: цел и ограничения, идентичност на хранилището, запис в регистъра, възприемане на Engineering Blueprint, инструкции за доставчиците на AI, профил на възможностите, план за възможностите, пропорционална документация, граф на кода, куки и синхронизация, първоначална пътна карта с история на решенията.',
         },
       },
       {

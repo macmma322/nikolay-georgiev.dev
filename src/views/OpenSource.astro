@@ -117,7 +117,7 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
             <dt class="label">{b.facts.mirror}</dt>
             <dd>
               <a class="sha-link" href={`${BLUEPRINT_REPO}/tree/${mirror.commit}`} rel="noopener">
-                <code>{shortSha}</code> · {mirroredCount}
+                <code>{shortSha}</code> · {mirroredCount} {b.facts.mirrorFiles}
               </a>
             </dd>
           </div>
@@ -172,9 +172,7 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
           <li>{q.fill}</li>
           <li>{q.check}</li>
         </ol>
-        <p class="note">
-          {q.existing} <a href={setupGuide}>{q.guide}</a>
-        </p>
+        <p class="note">{q.existing}</p>
         <div class="actions">
           <Button href={setupGuide} variant="secondary" icon="external" external>
             {q.guide}
@@ -631,7 +629,7 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
 
   @media (min-width: 60rem) {
     .arch-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 

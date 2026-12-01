@@ -78,7 +78,7 @@ for (const locale of locales) {
       await page.goto(localize('/open-source', locale));
       const blueprintSection = page.locator('#blueprint');
       await expect(blueprintSection).toContainText(shortSha);
-      await expect(blueprintSection.locator('.arch-card')).toHaveCount(3);
+      await expect(blueprintSection.locator('.arch-card')).toHaveCount(4);
       await expect(blueprintSection.locator('.bounds-list li')).toHaveCount(3);
       await expect(
         blueprintSection.locator('.companion-links a[href*="MANAGERS.md"]'),
