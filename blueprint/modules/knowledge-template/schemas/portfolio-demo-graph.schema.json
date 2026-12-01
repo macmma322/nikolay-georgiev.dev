@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/knowledge-template/schemas/portfolio-demo-graph.schema.json",
+  "title": "Sanitized Static Portfolio Demo Graph (Astro/CSP Safe)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "illustrative_only",
+    "notice",
+    "generated_by",
+    "accessible_summary",
+    "clusters",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "illustrative_only": { "type": "boolean", "const": true },
+    "notice": {
+      "type": "object",
+      "required": ["en", "bg"],
+      "properties": {
+        "en": { "type": "string" },
+        "bg": { "type": "string" }
+      }
+    },
+    "generated_by": {
+      "type": "object",
+      "required": ["tool", "pinned_version", "extraction_mode", "license"],
+      "properties": {
+        "tool": { "type": "string" },
+        "pinned_version": { "type": "string" },
+        "extraction_mode": { "type": "string", "const": "code-only" },
+        "license": { "type": "string" }
+      }
+    },
+    "accessible_summary": {
+      "type": "object",
+      "required": ["en", "bg", "highlights"],
+      "properties": {
+        "en": { "type": "string" },
+        "bg": { "type": "string" },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "label_bg", "en", "bg"],
+            "properties": {
+              "label": { "type": "string" },
+              "label_bg": { "type": "string" },
+              "en": { "type": "string" },
+              "bg": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "clusters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label_en", "label_bg", "node_count"],
+        "properties": {
+          "id": { "type": "string" },
+          "label_en": { "type": "string" },
+          "label_bg": { "type": "string" },
+          "node_count": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "maxItems": 120,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "kind", "cluster", "path", "degree"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_.-]+$" },
+          "label": { "type": "string" },
+          "kind": { "type": "string", "enum": ["module", "function", "class", "schema", "record", "adapter"] },
+          "cluster": { "type": "string" },
+          "path": { "type": "string" },
+          "degree": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 250,
+      "items": {
+        "type": "object",
+        "required": ["source", "target", "relation", "confidence"],
+        "properties": {
+          "source": { "type": "string" },
+          "target": { "type": "string" },
+          "relation": { "type": "string", "enum": ["calls", "imports", "contains", "validates", "syncs", "references"] },
+          "confidence": { "type": "string", "enum": ["EXTRACTED", "ILLUSTRATIVE"] }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dec-example-title-20260101t000000z-000000",
+  "project_id": "example-project",
+  "title": "<short decision title>",
+  "significance": "architectural",
+  "status": "proposed",
+  "what_changed": "<what changed, in one or two sentences>",
+  "why": "<why it was changed: the problem or constraint>",
+  "previous": "<the state before this change, or null>",
+  "alternatives": [
+    "<option considered and why it was not chosen, or 'none viable: <why>'>"
+  ],
+  "evidence": [
+    "<test, benchmark or review that supports this; required before status becomes 'verified'>"
+  ],
+  "consequences": [
+    "<what follows from this decision, good and bad>"
+  ],
+  "related": {
+    "commits": ["<commit sha>"],
+    "prs": ["<pull request reference>"],
+    "tasks": ["<task or issue reference>"]
+  },
+  "limitations": [
+    "<what this does not cover or has not been proven>"
+  ],
+  "next_actions": [
+    "<follow-up step>"
+  ],
+  "supersedes": null,
+  "adr_path": null,
+  "claimed_by": "manual",
+  "device_id": "example-device",
+  "created_at_utc": "2026-01-01T00:00:00Z",
+  "untrusted_data": true
+}
