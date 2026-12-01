@@ -25,6 +25,7 @@ playwright-report/
 # Local agent tooling state
 .omc/
 .remember/
+CLAUDE.local.md
 
 # Open Graph contact sheet (npm run og)
 og-review/

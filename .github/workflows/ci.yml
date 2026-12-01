@@ -30,6 +30,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run format:check
       - run: npm run typecheck
+      - run: npm run check:blueprint
       # The mail agent's unit, security and webhook-pipeline tests (no network).
       - run: npm run test:agent
       # Builds and audits dist/ for leaks, SEO and accessibility basics, links.

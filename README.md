@@ -120,10 +120,11 @@ src/
   i18n/ui/*.ts            interface text as { en, bg } pairs
   pages/                  routes, plus icons/[name].svg.ts and the CV PDFs
 mail-agent/               contact form and inbound-mail agent (its own Railway service)
-blueprint/                mirror of macmma322/engineering-blueprint
-scripts/                  post-build audit, OG renderer, CV inspector
+blueprint/                pinned downstream mirror of macmma322/engineering-blueprint
+scripts/                  post-build audit, blueprint mirror check/sync, OG renderer, CV inspector
 tests/e2e/                Playwright suites (pages, navigation, i18n, axe)
-docs/                     contact flow, browser support, i18n glossary
+docs/                     contact flow, browser support, i18n glossary, handoffs
+AGENTS.md                 canonical coding-agent policy (imported by CLAUDE.md and GEMINI.md)
 ```
 
 ## Languages
@@ -160,18 +161,33 @@ the English list shapes, which `src/lib/projects.ts` checks. Terms are fixed in
 
 ## Open source page and blueprint
 
-`blueprint/` mirrors the public repository
-[macmma322/engineering-blueprint](https://github.com/macmma322/engineering-blueprint).
-`blueprint/CLAUDE.md` is the single source of the rules:
+The public repository
+[macmma322/engineering-blueprint](https://github.com/macmma322/engineering-blueprint)
+is authoritative. `blueprint/` is a deterministic downstream mirror pinned to a
+reviewed upstream commit in `scripts/blueprint-mirror.json` (no runtime network
+fetches). `blueprint/CLAUDE.md` is the single source rendered and served by the
+site:
 
 - `/open-source/blueprint` renders it.
 - `/open-source/CLAUDE.md` and `/open-source/LICENSE.txt` serve it byte for byte.
 - The copy button carries the same text.
 
-To publish, copy `blueprint/` over a clone of the public repository. Keep the
-quick-start commands on `/open-source` identical to the ones in
-`blueprint/README.md`; an e2e test checks this. Credits in
+To refresh the mirror from a clean local clone of the public upstream
+repository, run `node scripts/blueprint-mirror.mjs --sync --source <path>` and
+verify with `npm run check:blueprint`. Keep the quick-start commands on
+`/open-source` identical to the ones in `blueprint/README.md`: `check:blueprint`
+verifies `blueprint/README.md` retains those commands, and the e2e suite checks
+that `/open-source` matches `blueprint/README.md`. Credits in
 `src/data/open-source.ts` are curated, not a dependency dump.
+
+## AI coding-agent workflow
+
+Repository-scoped engineering policy lives in [AGENTS.md](AGENTS.md), with thin
+native entrypoints in [CLAUDE.md](CLAUDE.md) and [GEMINI.md](GEMINI.md). They
+adopt the Engineering Blueprint while preserving stronger local rules in
+[PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md) and `docs/`. Markdown rules
+are guidance only; executable verification runs through the `package.json`
+scripts and CI.
 
 ## Deployment
 
