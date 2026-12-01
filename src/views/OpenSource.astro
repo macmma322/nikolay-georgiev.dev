@@ -172,9 +172,7 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
           <li>{q.fill}</li>
           <li>{q.check}</li>
         </ol>
-        <p class="note">
-          {q.existing}
-        </p>
+        <p class="note">{q.existing}</p>
         <div class="actions">
           <Button href={setupGuide} variant="secondary" icon="external" external>
             {q.guide}
