@@ -12,8 +12,8 @@
     "license": "Apache-2.0"
   },
   "accessible_summary": {
-    "en": "The sample graph contains 10 illustrative nodes grouped into 3 clusters: Core Engine (CLI, Security Preflight, Schema Validator, Graph Runner), Sync & Lifecycle (Session Lifecycle, Safe Git Sync, Durable Records), and Provider Adapters (Claude Hooks, Codex Wrapper, Gemini Hooks). All edges trace deterministic module calls, schema validations, or sync boundaries.",
-    "bg": "Примерният граф съдържа 10 илюстративни възела в 3 клъстера: Основно ядро (CLI, проверка за сигурност, валидатор на схеми, изпълнител на графа), Синхронизация и жизнен цикъл (сесиен цикъл, безопасна Git синхронизация, трайни записи) и Адаптери за доставчици (Claude, Codex, Gemini).",
+    "en": "The sample graph contains 10 illustrative nodes in 3 clusters: Core Engine & Security (ks/cli.py, ks/security.py, ks/schemas.py, ks/graph.py), Lifecycle & Safe Sync (ks/lifecycle.py, ks/sync.py, ks/records.py) and Provider Adapters (Claude Code hooks, Codex CLI wrapper, Gemini CLI hooks). Of its 14 edges, 11 are real module imports marked extracted; the 3 adapter edges are marked illustrative.",
+    "bg": "Примерният граф съдържа 10 илюстративни възела в 3 клъстера: Основно ядро и сигурност (ks/cli.py, ks/security.py, ks/schemas.py, ks/graph.py), Жизнен цикъл и синхронизация (ks/lifecycle.py, ks/sync.py, ks/records.py) и Адаптери за доставчици (куки за Claude Code, обвивка за Codex CLI, куки за Gemini CLI). От 14-те връзки 11 са реални импорти между модули, отбелязани като извлечени; трите връзки на адаптерите са отбелязани като илюстративни.",
     "highlights": [
       {
         "label": "Zero-LLM Default",

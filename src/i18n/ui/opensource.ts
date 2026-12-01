@@ -25,16 +25,17 @@ export const openSource = {
       format: { en: 'Format', bg: 'Формат' },
       formatValue: { en: 'Markdown & JSON', bg: 'Markdown и JSON' },
       license: { en: 'License', bg: 'Лиценз' },
-      providers: { en: 'Workflows', bg: 'Агенти' },
+      providers: { en: 'Agents', bg: 'Агенти' },
       providersValue: { en: 'Claude · Codex · Gemini', bg: 'Claude · Codex · Gemini' },
       sections: { en: 'CLAUDE.md sections', bg: 'Раздели в CLAUDE.md' },
       mirror: { en: 'Pinned revision', bg: 'Синхронизиран commit' },
+      mirrorFiles: { en: 'files', bg: 'файла' },
     },
     architecture: {
       title: { en: 'Framework architecture', bg: 'Архитектура на рамката' },
       lede: {
-        en: 'Plain files synchronized statically from the public repository at the pinned commit above. Adopt only the portable CLAUDE.md core, or layer optional profiles and pinned capability references.',
-        bg: 'Обикновени файлове, синхронизирани статично от публичното хранилище на посочения commit. Можете да използвате само преносимия CLAUDE.md или да добавите профили и заключени референции за инструменти.',
+        en: 'Plain files synchronized statically from the public repository at the pinned commit above. Adopt only the portable CLAUDE.md core, or layer optional profiles, pinned capability references and the knowledge module.',
+        bg: 'Обикновени файлове, синхронизирани статично от публичното хранилище на посочения commit. Можете да използвате само преносимия CLAUDE.md или да добавите профили, заключени референции за инструменти и модула за знания.',
       },
       layers: [
         {
@@ -68,6 +69,15 @@ export const openSource = {
           detail: {
             en: 'Curated starting points (Gitleaks, OSV-Scanner, Playwright, axe-core) and commit-pinned Vercel Skills (1.9.1, MIT) and Skillfish (1.0.39, AGPL-3.0) workflows separated from unpinned convenience commands.',
             bg: 'Подбрани отправни инструменти (Gitleaks, OSV-Scanner, Playwright, axe-core) и заключени по commit процеси за Vercel Skills (1.9.1, MIT) и Skillfish (1.0.39, AGPL-3.0), отделени от незаключените команди.',
+          },
+        },
+        {
+          code: '04',
+          name: { en: 'Optional knowledge module', bg: 'Допълнителен модул за знания' },
+          files: 'modules/knowledge-template/',
+          detail: {
+            en: 'An opt-in, local-first knowledge template: JSON schemas for decision and handoff records, example configuration, provider hook fragments and adoption guides. Code graphs come from Graphify, installed separately.',
+            bg: 'Допълнителен шаблон за локална база от знания: JSON схеми за записи на решения и предавания, примерна конфигурация, фрагменти за куки на доставчиците и ръководства за възприемане. Графите на кода идват от Graphify, който се инсталира отделно.',
           },
         },
       ],
