@@ -62,6 +62,17 @@ export const setup = {
       night: { en: 'Night', bg: 'Нощ' },
       day: { en: 'Daylight', bg: 'Ден' },
     },
+    wireframe: { en: 'Wireframe', bg: 'Мрежа' },
+    wireframeAria: {
+      en: 'Toggle wireframe and mesh inspection overlay',
+      bg: 'Включване или изключване на мрежовия режим и геометрията',
+    },
+    stats: {
+      tris: { en: 'tris', bg: 'триъг.' },
+      verts: { en: 'verts', bg: 'върхове' },
+      mats: { en: 'mats', bg: 'мат.' },
+      draws: { en: 'draws', bg: 'изч.' },
+    },
     upgrade: { en: 'Preview the planned SSD', bg: 'Преглед на планирания SSD' },
     hint: {
       en: 'Drag to turn the model. Pick a part in the drawing or the list below.',

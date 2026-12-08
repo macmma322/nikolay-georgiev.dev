@@ -19,13 +19,15 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeMaterials, quality, type Materials, type Vec } from './kit';
 import { ease, Motion } from './motion';
 import { watchCircuitClock } from '../circuit-clock';
-import type { LightMode, Mode, Pose, SceneDef } from './scene';
+import type { LightMode, MeshStats, Mode, Pose, SceneDef } from './scene';
 
 export interface StageHooks {
   pick(id: string): void;
   hover(id: string | null): void;
   /** The stage asks for another display mode (an internal part was chosen). */
   mode(mode: Mode): void;
+  /** Live geometry metrics for the opt-in wireframe / mesh inspector. */
+  stats?: (stats: MeshStats) => void;
   /** The browser dropped the WebGL context; the explorer rebuilds or falls back. */
   lost(): void;
 }
@@ -38,6 +40,7 @@ export interface Stage {
   setUpgrade(on: boolean): void;
   setPower(on: boolean, animate?: boolean): void;
   setLighting(mode: LightMode, animate?: boolean): void;
+  setWireframe(on: boolean): void;
   orbit(step: number): void;
   zoom(step: number): void;
   reset(): void;
@@ -211,7 +214,10 @@ export async function mountStage(
   // Parts: tag meshes with their id, keep base materials for lighting.
   const partMeshes = new Map<string, THREE.Mesh[]>();
   const meshPart = new Map<THREE.Object3D, string>();
-  for (const [id, object] of Object.entries(def.parts)) {
+  const partMeta = new Map<string, { source: string; bytes?: number }>();
+  const registerPart = (id: string, object: THREE.Object3D) => {
+    const prev = partMeshes.get(id);
+    if (prev) for (const m of prev) meshPart.delete(m);
     const list: THREE.Mesh[] = [];
     object.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -225,6 +231,10 @@ export async function mountStage(
       meshPart.set(mesh, id);
     });
     partMeshes.set(id, list);
+  };
+  for (const [id, object] of Object.entries(def.parts)) {
+    registerPart(id, object);
+    partMeta.set(id, { source: 'Procedural Three.js' });
     object.userData.home = object.position.clone();
   }
   // Everything else that can fade (case panels outside the parts).
@@ -458,6 +468,7 @@ export async function mountStage(
   let powerK = 1;
   let lightMode: LightMode = 'night';
   let lightK = 0;
+  let wireframeOn = false;
   const hasFocusPoses = !!def.focusPoses;
   /** The visitor has turned or zoomed: views no longer move the camera for them. */
   let moved = false;
@@ -553,7 +564,69 @@ export async function mountStage(
       mesh.visible = visible;
       mesh.castShadow = cast;
     }
-    mesh.material = a >= 0.999 ? mat : fadedOf(mat, group!);
+    const targetMat = a >= 0.999 ? mat : fadedOf(mat, group!);
+    if ('wireframe' in targetMat) {
+      (targetMat as THREE.MeshStandardMaterial).wireframe = wireframeOn;
+    }
+    mesh.material = targetMat;
+  };
+
+  const countMeshList = (meshes: THREE.Mesh[]) => {
+    let triangles = 0;
+    let vertices = 0;
+    const mats = new Set<THREE.Material>();
+    for (const mesh of meshes) {
+      if (!mesh.isMesh || !mesh.geometry) continue;
+      const pos = mesh.geometry.getAttribute('position');
+      if (pos) vertices += pos.count;
+      const idx = mesh.geometry.getIndex();
+      triangles += idx ? Math.floor(idx.count / 3) : pos ? Math.floor(pos.count / 3) : 0;
+      const base = mesh.userData.base as THREE.Material | THREE.Material[] | undefined;
+      for (const m of [base].flat()) if (m) mats.add(m);
+    }
+    return { triangles, vertices, materials: mats.size };
+  };
+
+  const emitStats = () => {
+    if (!hooks.stats || disposed) return;
+    let triangles = 0;
+    let vertices = 0;
+    const mats = new Set<THREE.Material>();
+    let glbCount = 0;
+    let glbBytes = 0;
+    for (const [id, list] of partMeshes) {
+      const meta = partMeta.get(id);
+      if (meta?.bytes) {
+        glbCount++;
+        glbBytes += meta.bytes;
+      }
+      for (const mesh of list) {
+        if (!mesh.isMesh || !mesh.geometry) continue;
+        const pos = mesh.geometry.getAttribute('position');
+        if (pos) vertices += pos.count;
+        const idx = mesh.geometry.getIndex();
+        triangles += idx ? Math.floor(idx.count / 3) : pos ? Math.floor(pos.count / 3) : 0;
+        const base = mesh.userData.base as THREE.Material | THREE.Material[] | undefined;
+        for (const m of [base].flat()) if (m) mats.add(m);
+      }
+    }
+    const statsPayload: MeshStats = {
+      triangles,
+      vertices,
+      materials: mats.size,
+      drawCalls: renderer.info.render.calls,
+      glbCount,
+      glbBytes,
+    };
+    if (selected && partMeshes.has(selected)) {
+      const sub = countMeshList(partMeshes.get(selected)!);
+      const meta = partMeta.get(selected) ?? { source: 'Procedural Three.js' };
+      statsPayload.selectedPart =
+        meta.bytes !== undefined
+          ? { id: selected, ...sub, source: meta.source, bytes: meta.bytes }
+          : { id: selected, ...sub, source: meta.source };
+    }
+    hooks.stats(statsPayload);
   };
 
   // The chosen part gets CAD-style corner brackets in the accent: a drafting
@@ -903,6 +976,33 @@ export async function mountStage(
   document.addEventListener('visibilitychange', syncAmbient);
   syncAmbient();
 
+  // Optional progressive GLB upgrades: run after the initial procedural frame is live
+  // so first-frame latency never blocks on model network transfer.
+  if (def.enhance) {
+    void def.enhance().then((upgrades) => {
+      if (disposed || upgrades.length === 0) return;
+      for (const up of upgrades) {
+        const container = def.parts[up.part];
+        if (!container) continue;
+        // Dispose replaced procedural geometries cleanly (shared materials live in `materials`).
+        const oldGeos = new Set<THREE.BufferGeometry>();
+        container.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (m.geometry) oldGeos.add(m.geometry);
+        });
+        container.clear();
+        for (const g of oldGeos) g.dispose();
+        container.add(up.object);
+        registerPart(up.part, container);
+        partMeta.set(up.part, { source: up.source, bytes: up.bytes });
+      }
+      renderer.shadowMap.needsUpdate = true;
+      paint();
+      schedule();
+      requestAnimationFrame(() => emitStats());
+    });
+  }
+
   return {
     modes: def.modes ?? [],
     select(id, animate = true) {
@@ -918,6 +1018,7 @@ export async function mountStage(
       } else {
         focus = true;
       }
+      if (wireframeOn) requestAnimationFrame(() => emitStats());
       if (selected && mode === 'assembled' && def.hidden?.includes(selected)) hooks.mode('cutaway');
       glowK = 0;
       void motion.play(
@@ -982,6 +1083,13 @@ export async function mountStage(
         },
         ease.inOut,
       );
+    },
+    setWireframe(on) {
+      wireframeOn = on;
+      host.dataset.wireframe = on ? 'on' : 'off';
+      paint();
+      schedule();
+      requestAnimationFrame(() => emitStats());
     },
     orbit(step) {
       moved = true;
@@ -1112,6 +1220,7 @@ export async function mountStage(
       delete host.dataset.travel;
       delete host.dataset.lighting;
       delete host.dataset.power;
+      delete host.dataset.wireframe;
     },
   };
 }

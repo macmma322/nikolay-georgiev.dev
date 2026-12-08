@@ -5,6 +5,7 @@
  * Stream Deck 5 × 3, printer 42 × 36.5 × 25.4 cm, router 30 × 18.8 × 6 cm).
  */
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   box,
   canvasTexture,
@@ -21,9 +22,81 @@ import {
   type Materials,
   type Vec,
 } from './kit';
-import { CASE_ENTRY, type SceneDef } from './scene';
+import { CASE_ENTRY, type PartEnhancement, type SceneDef } from './scene';
 
 const TOP = 75.5; // desk surface height
+
+const HERO_GLBS = [
+  {
+    part: 'interface',
+    url: '/setup/models/scarlett-2i2-4g.glb',
+    bytes: 149640,
+    source: 'Sculta + Blender GLB',
+    rotateX: 0,
+  },
+  {
+    part: 'streamdeck',
+    url: '/setup/models/stream-deck-mk2.glb',
+    bytes: 75168,
+    source: 'Sculta + Blender GLB',
+    rotateX: 0,
+  },
+  {
+    part: 'mic',
+    url: '/setup/models/rode-procaster.glb',
+    bytes: 127224,
+    source: 'Sculta + Blender GLB',
+    rotateX: Math.PI / 2,
+  },
+] as const;
+
+const glbBufferCache = new Map<string, Promise<ArrayBuffer>>();
+
+async function loadHeroEnhancements(): Promise<PartEnhancement[]> {
+  const loader = new GLTFLoader();
+  const out: PartEnhancement[] = [];
+  await Promise.all(
+    HERO_GLBS.map(async (spec) => {
+      try {
+        let pending = glbBufferCache.get(spec.url);
+        if (!pending) {
+          pending = fetch(spec.url).then((r) => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.arrayBuffer();
+          });
+          glbBufferCache.set(spec.url, pending);
+        }
+        const buf = await pending;
+        const gltf = await loader.parseAsync(buf.slice(0), '');
+        const wrap = new THREE.Group();
+        wrap.name = `hero-${spec.part}`;
+        gltf.scene.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh) return;
+          const mats = Array.isArray(m.material) ? m.material : [m.material];
+          if (
+            mats.some(
+              (mat) => 'emissiveMap' in mat && !!(mat as THREE.MeshStandardMaterial).emissiveMap,
+            )
+          ) {
+            m.userData.selfLit = true;
+          }
+        });
+        if (spec.rotateX) gltf.scene.rotation.x = spec.rotateX;
+        wrap.add(gltf.scene);
+        out.push({
+          part: spec.part,
+          object: wrap,
+          bytes: buf.byteLength || spec.bytes,
+          source: spec.source,
+        });
+      } catch {
+        // Keep the procedural fallback cleanly if offline or fetch fails.
+      }
+    }),
+  );
+  return out;
+}
 
 export function buildDesk(m: Materials): SceneDef {
   const parts: Record<string, THREE.Object3D> = {
@@ -48,6 +121,13 @@ export function buildDesk(m: Materials): SceneDef {
     root,
     parts,
     camera: { position: [110, 150, 250], target: [-4, 62, 6], fov: 32 },
+    minDistance: 22,
+    focusPoses: {
+      interface: { position: [86, TOP + 20, 26], target: [63, TOP + 2.5, -10], fov: 28 },
+      streamdeck: { position: [78, TOP + 24, 46], target: [58, TOP + 4.5, 15], fov: 28 },
+      mic: { position: [-8, TOP + 52, 54], target: [-42, TOP + 34, 12], fov: 28 },
+    },
+    enhance: loadHeroEnhancements,
     // The inside view's case is this tower: same size, glass on the same side.
     doors: { inside: { at: [104, 0, -6], part: 'tower', pose: CASE_ENTRY } },
     anchors: {
