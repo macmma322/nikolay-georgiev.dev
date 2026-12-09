@@ -114,8 +114,11 @@ if (noindex) {
   };
 } else if (section === 'open-source') {
   const index = { name: s.breadcrumb.openSource, path: href('/open-source') };
-  // Pages under /open-source: the blueprint reader and the knowledge-graph demo.
-  const docs = { blueprint: 'blueprint', 'knowledge-graph': 'knowledgeGraph' } as const;
+  const docs = {
+    blueprint: 'blueprint',
+    'blueprint-v2': 'blueprintGuide',
+    'knowledge-graph': 'knowledgeGraph',
+  } as const;
   const doc = slug && slug in docs ? docs[slug as keyof typeof docs] : undefined;
   page = {
     ...page,

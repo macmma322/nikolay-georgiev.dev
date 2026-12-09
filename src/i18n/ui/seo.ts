@@ -87,8 +87,15 @@ export const seo = {
       bg: 'Отворен код: Engineering Blueprint',
     },
     description: {
-      en: 'Nikolay Georgiev’s MIT-licensed Engineering Blueprint for AI coding agents, public repositories with exact licenses, and open-source credits.',
-      bg: 'Инженерната рамка Engineering Blueprint под лиценз MIT от Николай Георгиев, публични хранилища с точните им лицензи и благодарности към отворения код.',
+      en: 'Engineering Blueprint V2 for AI-assisted development, project knowledge graphs, benchmarks, public repositories and open-source credits.',
+      bg: 'Инженерната рамка Engineering Blueprint V2, проектни графи на знанията, измервания, публични хранилища и лицензи за отворен код.',
+    },
+  },
+  blueprintGuide: {
+    title: { en: 'Engineering Blueprint V2 guide', bg: 'Ръководство за Engineering Blueprint V2' },
+    description: {
+      en: 'Adopt Engineering Blueprint V2 with provider-neutral project rules, Graphify knowledge graphs, scoped tool activation and measured context benchmarks.',
+      bg: 'Интегрирайте Engineering Blueprint V2 с общи проектни правила, графи на знанията с Graphify, подбор на инструменти и измервания на контекста.',
     },
   },
   blueprint: {
@@ -128,6 +135,7 @@ export const seo = {
     cv: { en: 'CV', bg: 'CV' },
     openSource: { en: 'Open source', bg: 'Отворен код' },
     blueprint: { en: 'CLAUDE.md blueprint', bg: 'CLAUDE.md' },
+    blueprintGuide: { en: 'Blueprint V2 guide', bg: 'Ръководство за Blueprint V2' },
     knowledgeGraph: { en: 'Knowledge graph', bg: 'Граф на знанията' },
   },
   imageAlt: {

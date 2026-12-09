@@ -6,15 +6,24 @@ export const openSource = {
     en: 'What I publish under open-source licenses, public engineering repositories with their actual license status, and the open-source projects my work depends on.',
     bg: 'Какво публикувам под лицензи за отворен код, публичните инженерни хранилища с реалния им лицензен статус и проектите с отворен код, на които разчита работата ми.',
   },
+  guide: {
+    title: { en: 'Engineering Blueprint V2', bg: 'Engineering Blueprint V2' },
+    read: { en: 'Read the V2 guide', bg: 'Прочетете ръководството за V2' },
+    tag: { en: 'Public v2.0.0 tag', bg: 'Публичен таг v2.0.0' },
+    lede: {
+      en: 'One project policy for different coding agents, with a way to retrieve project knowledge and choose tools for the task.',
+      bg: 'Един набор от проектни правила за различни AI агенти, с насоки за намиране на знания и подбор на инструменти според задачата.',
+    },
+  },
   blueprint: {
     label: { en: '01 · Engineering framework', bg: '01 · Инженерна рамка' },
     title: {
-      en: 'Engineering Blueprint',
-      bg: 'Engineering Blueprint: инженерна рамка за AI разработка',
+      en: 'Engineering Blueprint V2',
+      bg: 'Engineering Blueprint V2: инженерна рамка за AI разработка',
     },
     lede: {
-      en: 'A portable, provider-neutral engineering framework for AI-assisted software development. Combines engineering principles, architecture governance, security-conscious capability management, agent coordination guidance, project lifecycle workflows and learning guidance. Starts as one CLAUDE.md and expands through optional profiles and thin provider adapters.',
-      bg: 'Преносима, независима от доставчик инженерна рамка за разработка с AI агенти. Обединява инженерни принципи, архитектурно управление, контрол на възможности с фокус върху сигурността, координация на агенти, работни процеси по жизнения цикъл и насоки за обучение. Започва с един CLAUDE.md и се разширява чрез допълнителни профили и адаптери.',
+      en: 'A provider-neutral engineering framework for coding agents. Start with one project policy, then add task profiles, scoped tooling and project knowledge. The V2 guide explains adoption, restoration and what the workstation measurements actually cover.',
+      bg: 'Независима от доставчик инженерна рамка за работа с AI агенти. Започнете с общи проектни правила и добавете профили, подбрани инструменти и проектни знания. Ръководството за V2 обяснява интегрирането, възстановяването и обхвата на измерванията.',
     },
     read: { en: 'Read CLAUDE.md online', bg: 'Прочетете CLAUDE.md онлайн' },
     download: { en: 'Download CLAUDE.md', bg: 'Изтеглете CLAUDE.md' },
