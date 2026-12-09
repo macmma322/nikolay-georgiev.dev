@@ -86,19 +86,30 @@ test('the seated drawing is attached to the card and leaves its case study usabl
 });
 
 test('the circuit inspection sends a local contact into the running lab pad', async ({ page }) => {
+  // Use the sprite path so contact timing does not depend on software WebGL.
+  await page.addInitScript(() => localStorage.setItem('nikolay.runtime.quality', 'balanced'));
   await page.goto('/');
   const field = page.locator('circuit-field[data-place="avatar-pad"]');
+  const lab = '[data-avatar-anchor="lab"]';
   await field.evaluate((el) =>
     el.addEventListener('avatar-contact', (event) => {
       const { x, y } = (event as CustomEvent<{ x: number; y: number }>).detail;
       const rect = el.getBoundingClientRect();
-      if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom)
+      if (
+        el.hasAttribute('data-running') &&
+        x >= rect.left &&
+        x <= rect.right &&
+        y >= rect.top &&
+        y <= rect.bottom
+      ) {
         el.setAttribute('data-test-contact', 'inside');
+      }
     }),
   );
-  await center(page, '[data-avatar-anchor="lab"]');
-  await expect(field).toHaveAttribute('data-test-contact', 'inside');
-  await expect(field).toHaveAttribute('data-running', '');
+  await center(page, lab);
+  // The avatar has to load its artwork before the inspection starts.
+  await expect(page.locator(lab).locator('canvas')).toBeVisible({ timeout: 15_000 });
+  await expect(field).toHaveAttribute('data-test-contact', 'inside', { timeout: 8_000 });
 });
 
 test('headphone Easter egg is dismissible, finite and respects the revisit cooldown', async ({
