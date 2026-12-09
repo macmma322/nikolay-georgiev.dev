@@ -245,17 +245,36 @@ test('header boundary hysteresis, spatial occlusion, graceful exit and scroll re
     );
     const exitDir = anchorEl.querySelector('canvas')?.dataset['exitDir'] ?? null;
     const atExit = { frame: frame(), state: state() };
-    // Reverse scroll mid-exit before the 220ms exit timer completes.
-    const lifecycleAfterReverse = await until(['entering', 'active', 'hidden'], () =>
-      anchorEl.scrollIntoView({ block: 'center', behavior: 'instant' }),
-    );
-    return {
-      lifecycleDuringExit,
-      exitDir,
-      lifecycleAfterReverse,
-      atExit,
-      atRecovery: { frame: frame(), state: state() },
+    // The scroll is synchronous, but Chromium can delay its next animation frame past the
+    // exit deadline. Hold new frame callbacks to reproduce that ordering.
+    const requestFrame = window.requestAnimationFrame;
+    const cancelFrame = window.cancelAnimationFrame;
+    const heldFrames = new Map<number, FrameRequestCallback>();
+    let nextFrame = -1;
+    window.requestAnimationFrame = (callback) => {
+      const id = nextFrame--;
+      heldFrames.set(id, callback);
+      return id;
     };
+    window.cancelAnimationFrame = (id) => {
+      if (!heldFrames.delete(id)) cancelFrame(id);
+    };
+    try {
+      const lifecycleAfterReverse = await until(['entering', 'active', 'hidden'], () =>
+        anchorEl.scrollIntoView({ block: 'center', behavior: 'instant' }),
+      );
+      return {
+        lifecycleDuringExit,
+        exitDir,
+        lifecycleAfterReverse,
+        atExit,
+        atRecovery: { frame: frame(), state: state() },
+      };
+    } finally {
+      window.requestAnimationFrame = requestFrame;
+      window.cancelAnimationFrame = cancelFrame;
+      for (const callback of heldFrames.values()) requestFrame(callback);
+    }
   });
   expect(reversal.lifecycleDuringExit).toBe('exiting');
   expect(reversal.exitDir).toBe('up');

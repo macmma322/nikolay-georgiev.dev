@@ -309,6 +309,11 @@ class AvatarRuntime extends HTMLElement {
       );
       exitTimer = window.setTimeout(() => {
         exitTimer = 0;
+        if (active !== anchor || lifecycle !== 'exiting') return;
+
+        // The scroll position can change before its scheduled frame runs.
+        if (pending) cancelAnimationFrame(pending);
+        reconcile();
         if (active === anchor && lifecycle === 'exiting') {
           cancel();
           schedule();
