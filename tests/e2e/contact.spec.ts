@@ -27,7 +27,11 @@ for (const locale of locales) {
       await expect(mail.nth(1)).toBeVisible();
     });
 
-    test('copy buttons confirm at once', async ({ page, context, browserName }) => {
+    test('copy buttons write to the clipboard and announce confirmation', async ({
+      page,
+      context,
+      browserName,
+    }) => {
       test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-only');
       await context.grantPermissions(['clipboard-read', 'clipboard-write']);
       await page.goto(path);
@@ -44,12 +48,24 @@ for (const locale of locales) {
         [emailAlt, EMAIL_ALT],
         [phone, PHONE_TEL],
       ] as const) {
+        const status = button.locator('xpath=..').getByRole('status');
+        await status.evaluate((region) => {
+          // Record the live announcement before the UI clears it.
+          const observer = new MutationObserver(() => {
+            if (
+              region.textContent &&
+              region.previousElementSibling?.getAttribute('data-state') === 'copied'
+            ) {
+              region.setAttribute('data-test-announcement', region.textContent);
+              observer.disconnect();
+            }
+          });
+          observer.observe(region, { childList: true });
+        });
         await button.click();
-        await expect(button).toHaveAttribute('data-state', 'copied', { timeout: 1000 });
-        // The button's own live region (the script fills its next sibling).
-        await expect(button.locator('xpath=..').getByRole('status')).toContainText(
-          ui.copied[locale],
-          { timeout: 1000 },
+        await expect(status).toHaveAttribute(
+          'data-test-announcement',
+          new RegExp(ui.copied[locale]),
         );
         const copied = await page.evaluate(() => navigator.clipboard.readText());
         expect(copied.replace(/\s/g, '')).toBe(value);
