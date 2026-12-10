@@ -27,15 +27,14 @@
 :{$PORT:8080} {
 	root * {$SITE_ROOT:/srv}
 	encode zstd gzip
-	# The workspace behind /workspace sets its own, stricter headers.
-	@site not path /workspace /workspace/*
-	import security_headers @site
+	# Every response, the /workspace redirects included, carries the site's headers.
+	import security_headers *
 
 	# /og/ holds only content-hashed cards (scripts/og.mjs; the audit checks it).
 	@hashed path /_astro/* /icons/* /og/*
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
 
-	@revalidate not path /_astro/* /icons/* /og/* /workspace /workspace/*
+	@revalidate not path /_astro/* /icons/* /og/*
 	header @revalidate Cache-Control "public, max-age=0, must-revalidate"
 
 	@speculation path /speculation-rules.json
@@ -77,16 +76,16 @@
 		file_server
 	}
 
-	# Private workspace, a separate Railway project reached over HTTPS. Authorization
-	# happens there. Railway's edge sets X-Real-IP, so it is the client address.
-	@workspace path /workspace /workspace/*
+	# The private workspace lives on its own domain. Old links keep working: the
+	# workspace redirects its former /workspace/contracts paths to the root itself.
+	# 302 while the move settles; nothing is proxied or served here any more.
+	@workspaceRoot path /workspace /workspace/
+	handle @workspaceRoot {
+		redir https://contracts.nikolay-georgiev.dev/ 302
+	}
+	@workspace path /workspace/*
 	handle @workspace {
-		reverse_proxy {$STUDIO_UPSTREAM:http://127.0.0.1:9} {
-			header_up Host {upstream_hostport}
-			header_up X-Studio-Proxy-Secret {$STUDIO_PROXY_SECRET:unset}
-			header_up X-Studio-Client-Ip {http.request.header.X-Real-IP}
-			flush_interval -1
-		}
+		redir https://contracts.nikolay-georgiev.dev{uri} 302
 	}
 
 	handle {
