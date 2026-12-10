@@ -68,7 +68,11 @@ a line connects something, a label names something.
 - **Layer stack** (hero, FIG. 01): hovering or focusing a layer label lights
   its plate with `:has()` and `--lit`; hovering a plate lights its label; the
   statement's four phrases light their plates; on touch screens the plates
-  light in order as the figure scrolls through the viewport.
+  light in order as the figure scrolls through the viewport. Each plate
+  etches one motif for its layer (panels, a table, a route, a hub, a package,
+  a lattice) on a shared grid, in three weights: quiet solid structure, a few
+  brighter key marks, and one flow whose dashes travel along a solid track.
+  Key marks stay in the front of the plate, clear of the plate above.
 - **Layer glyph** (`LayerGlyph`): a miniature of the stack beside each project
   with its layers lit, so every project points back to FIG. 01.
 - **Project plates** (`components/work/art`, framed by `PlateFrame`): one drawn
