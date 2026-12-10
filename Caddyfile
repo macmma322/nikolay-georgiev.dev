@@ -77,16 +77,16 @@
 		file_server
 	}
 
-	# Private workspace, a separate Railway project reached over HTTPS. Authorization
-	# happens there. Railway's edge sets X-Real-IP, so it is the client address.
-	@workspace path /workspace /workspace/*
+	# The private workspace lives on its own domain. Old links keep working: the
+	# workspace redirects its former /workspace/contracts paths to the root itself.
+	# 302 while the move settles; nothing is proxied or served here any more.
+	@workspaceRoot path /workspace /workspace/
+	handle @workspaceRoot {
+		redir https://contracts.nikolay-georgiev.dev/ 302
+	}
+	@workspace path /workspace/*
 	handle @workspace {
-		reverse_proxy {$STUDIO_UPSTREAM:http://127.0.0.1:9} {
-			header_up Host {upstream_hostport}
-			header_up X-Studio-Proxy-Secret {$STUDIO_PROXY_SECRET:unset}
-			header_up X-Studio-Client-Ip {http.request.header.X-Real-IP}
-			flush_interval -1
-		}
+		redir https://contracts.nikolay-georgiev.dev{uri} 302
 	}
 
 	handle {
