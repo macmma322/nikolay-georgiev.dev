@@ -6,7 +6,10 @@ const actor = 'canvas.avatar-drawing';
 function expectContinuous(before: string | null, after: string | null) {
   expect(before).not.toBeNull();
   expect(after).not.toBeNull();
-  expect(Math.abs(Number(after) - Number(before)), `frame ${before} -> ${after}`).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(Number(after) - Number(before)),
+    `frame ${before} -> ${after}`,
+  ).toBeLessThanOrEqual(1);
 }
 async function center(page: Page, selector: string) {
   await page
@@ -292,7 +295,9 @@ test('header boundary hysteresis, spatial occlusion, graceful exit and scroll re
       new Promise<{ seen: string[]; frame: string | null }>((resolve) => {
         const rt = document.querySelector('avatar-runtime')!;
         const frame =
-          document.querySelector('[data-avatar-anchor="caelora"] canvas')?.getAttribute('data-frame') ?? null;
+          document
+            .querySelector('[data-avatar-anchor="caelora"] canvas')
+            ?.getAttribute('data-frame') ?? null;
         const seen: string[] = [];
         const done = () => {
           mo.disconnect();
@@ -309,7 +314,9 @@ test('header boundary hysteresis, spatial occlusion, graceful exit and scroll re
         });
         mo.observe(rt, { attributes: true, attributeFilter: ['data-lifecycle'] });
         const header = document.querySelector('.site-header')!.getBoundingClientRect();
-        const el = document.querySelector('[data-avatar-anchor="caelora"]')!.getBoundingClientRect();
+        const el = document
+          .querySelector('[data-avatar-anchor="caelora"]')!
+          .getBoundingClientRect();
         const targetTop = header.bottom - el.height * 0.78;
         window.scrollBy({ top: el.top - targetTop, behavior: 'instant' });
       }),
@@ -329,11 +336,15 @@ test('header boundary hysteresis, spatial occlusion, graceful exit and scroll re
         const finish = (gap: number | null) => {
           lifecycle.disconnect();
           children.disconnect();
-          resolve({ gap, frame: anchorEl.querySelector('canvas')?.getAttribute('data-frame') ?? null });
+          resolve({
+            gap,
+            frame: anchorEl.querySelector('canvas')?.getAttribute('data-frame') ?? null,
+          });
         };
         const timeout = window.setTimeout(() => finish(null), 5000);
         const lifecycle = new MutationObserver(() => {
-          if (entering < 0 && rt.getAttribute('data-lifecycle') === 'entering') entering = performance.now();
+          if (entering < 0 && rt.getAttribute('data-lifecycle') === 'entering')
+            entering = performance.now();
         });
         const children = new MutationObserver(() => {
           if (entering >= 0 && anchorEl.querySelector('canvas')) {
