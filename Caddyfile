@@ -27,15 +27,14 @@
 :{$PORT:8080} {
 	root * {$SITE_ROOT:/srv}
 	encode zstd gzip
-	# The workspace behind /workspace sets its own, stricter headers.
-	@site not path /workspace /workspace/*
-	import security_headers @site
+	# Every response, the /workspace redirects included, carries the site's headers.
+	import security_headers *
 
 	# /og/ holds only content-hashed cards (scripts/og.mjs; the audit checks it).
 	@hashed path /_astro/* /icons/* /og/*
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
 
-	@revalidate not path /_astro/* /icons/* /og/* /workspace /workspace/*
+	@revalidate not path /_astro/* /icons/* /og/*
 	header @revalidate Cache-Control "public, max-age=0, must-revalidate"
 
 	@speculation path /speculation-rules.json
