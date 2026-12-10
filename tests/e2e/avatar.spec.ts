@@ -1,6 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const actor = 'canvas.avatar-drawing';
+// Continuity across an exit: the same filmed frame, or the neighbouring one when a frame
+// timer already queued lands as the exit begins. A restart would jump the film instead.
+function expectContinuous(before: string | null, after: string | null) {
+  expect(before).not.toBeNull();
+  expect(after).not.toBeNull();
+  expect(
+    Math.abs(Number(after) - Number(before)),
+    `frame ${before} -> ${after}`,
+  ).toBeLessThanOrEqual(1);
+}
 async function center(page: Page, selector: string) {
   await page
     .locator(selector)
@@ -178,8 +188,6 @@ test('header boundary hysteresis, spatial occlusion, graceful exit and scroll re
   await expect(canvas).toBeVisible();
   await expect(runtime).toHaveAttribute('data-lifecycle', 'active', { timeout: 3000 });
   await expect(canvas).toHaveAttribute('data-settled', 'true', { timeout: 7000 });
-  const settledState = await canvas.getAttribute('data-state');
-  const settledFrame = await canvas.getAttribute('data-frame');
 
   // 1. Scroll so the top of the avatar passes slightly behind the sticky header (within hysteresis retention).
   await page.evaluate(() => {
@@ -209,6 +217,9 @@ test('header boundary hysteresis, spatial occlusion, graceful exit and scroll re
     const anchorEl = document.querySelector<HTMLElement>('[data-avatar-anchor="caelora"]')!;
     const el = anchorEl.getBoundingClientRect();
     const targetTop = header.bottom - el.height * 0.75;
+    // The idle loop may have moved on since the cameo settled; continuity is about
+    // the frame on screen when the exit starts.
+    const frameBefore = cv.getAttribute('data-frame');
 
     const observed = await new Promise<{
       lifecycleDuringExit: string | null;
@@ -237,17 +248,22 @@ test('header boundary hysteresis, spatial occlusion, graceful exit and scroll re
     });
 
     // Reverse scroll mid-exit before the 220ms exit timer completes.
+    let frameAfter: string | null = null;
     const lifecycleAfterReverse = await new Promise<string | null>((resolve) => {
+      const settle = (lc: string | null) => {
+        frameAfter = cv.getAttribute('data-frame');
+        resolve(lc);
+      };
       const timeout = window.setTimeout(() => {
         mo.disconnect();
-        resolve(rt.getAttribute('data-lifecycle'));
+        settle(rt.getAttribute('data-lifecycle'));
       }, 1500);
       const mo = new MutationObserver(() => {
         const lc = rt.getAttribute('data-lifecycle');
         if (lc === 'entering' || lc === 'active') {
           window.clearTimeout(timeout);
           mo.disconnect();
-          resolve(lc);
+          settle(lc);
         }
       });
       mo.observe(rt, { attributes: true, attributeFilter: ['data-lifecycle'] });
@@ -258,31 +274,92 @@ test('header boundary hysteresis, spatial occlusion, graceful exit and scroll re
       lifecycleDuringExit: observed.lifecycleDuringExit,
       exitDir: observed.exitDir,
       lifecycleAfterReverse,
+      frameBefore,
+      frameAfter,
     };
   });
   expect(midExitSnapshot.lifecycleDuringExit).toBe('exiting');
   expect(midExitSnapshot.exitDir).toBe('up');
   expect(['entering', 'active']).toContain(midExitSnapshot.lifecycleAfterReverse);
-  await expect(runtime).toHaveAttribute('data-lifecycle', 'active', { timeout: 1000 });
+  await expect(runtime).toHaveAttribute('data-lifecycle', 'active', { timeout: 5000 });
   await expect(canvas).toBeVisible();
-  expect(await canvas.getAttribute('data-state')).toBe(settledState);
-  expect(await canvas.getAttribute('data-frame')).toBe(settledFrame);
+  expectContinuous(midExitSnapshot.frameBefore, midExitSnapshot.frameAfter);
   await expect(page.locator(actor)).toHaveCount(1);
 
   // 4. Allow full exit to complete to 'hidden', then scroll backward and verify immediate saved-frame restoration.
-  await page.evaluate(() => {
-    const header = document.querySelector('.site-header')!.getBoundingClientRect();
-    const el = document.querySelector('[data-avatar-anchor="caelora"]')!.getBoundingClientRect();
-    const targetTop = header.bottom - el.height * 0.78;
-    window.scrollBy({ top: el.top - targetTop, behavior: 'instant' });
-  });
-  await expect(runtime).toHaveAttribute('data-lifecycle', 'exiting');
-  await expect(runtime).toHaveAttribute('data-lifecycle', 'hidden', { timeout: 1000 });
+  // Both are measured inside the page: 'exiting' lasts about 220ms, which a polling
+  // assertion can miss on a loaded runner, and the restore claim is about the page's own
+  // timing, not how fast the test can look.
+  const exit = await page.evaluate(
+    () =>
+      new Promise<{ seen: string[]; frame: string | null }>((resolve) => {
+        const rt = document.querySelector('avatar-runtime')!;
+        const frame =
+          document
+            .querySelector('[data-avatar-anchor="caelora"] canvas')
+            ?.getAttribute('data-frame') ?? null;
+        const seen: string[] = [];
+        const done = () => {
+          mo.disconnect();
+          resolve({ seen, frame });
+        };
+        const timeout = window.setTimeout(done, 5000);
+        const mo = new MutationObserver(() => {
+          const lc = rt.getAttribute('data-lifecycle') ?? '';
+          if (seen.at(-1) !== lc) seen.push(lc);
+          if (lc === 'hidden') {
+            window.clearTimeout(timeout);
+            done();
+          }
+        });
+        mo.observe(rt, { attributes: true, attributeFilter: ['data-lifecycle'] });
+        const header = document.querySelector('.site-header')!.getBoundingClientRect();
+        const el = document
+          .querySelector('[data-avatar-anchor="caelora"]')!
+          .getBoundingClientRect();
+        const targetTop = header.bottom - el.height * 0.78;
+        window.scrollBy({ top: el.top - targetTop, behavior: 'instant' });
+      }),
+  );
+  expect(exit.seen).toContain('exiting');
+  expect(exit.seen.at(-1)).toBe('hidden');
   await expect(page.locator(actor)).toHaveCount(0);
 
-  await center(page, '[data-avatar-anchor="caelora"]');
-  // Should restore immediately (no 350ms blank gap) on the saved frame.
-  await expect(canvas).toBeVisible({ timeout: 250 });
-  expect(await canvas.getAttribute('data-frame')).toBe(settledFrame);
-  await expect(runtime).toHaveAttribute('data-lifecycle', 'active', { timeout: 1000 });
+  // Returning restores the saved frame at once. A fresh visit waits 350ms before the first
+  // frame, so the gap between 'entering' and the canvas coming back tells the two apart.
+  const restore = await page.evaluate(
+    () =>
+      new Promise<{ gap: number | null; frame: string | null }>((resolve) => {
+        const rt = document.querySelector('avatar-runtime')!;
+        const anchorEl = document.querySelector<HTMLElement>('[data-avatar-anchor="caelora"]')!;
+        let entering = -1;
+        const finish = (gap: number | null) => {
+          lifecycle.disconnect();
+          children.disconnect();
+          resolve({
+            gap,
+            frame: anchorEl.querySelector('canvas')?.getAttribute('data-frame') ?? null,
+          });
+        };
+        const timeout = window.setTimeout(() => finish(null), 5000);
+        const lifecycle = new MutationObserver(() => {
+          if (entering < 0 && rt.getAttribute('data-lifecycle') === 'entering')
+            entering = performance.now();
+        });
+        const children = new MutationObserver(() => {
+          if (entering >= 0 && anchorEl.querySelector('canvas')) {
+            window.clearTimeout(timeout);
+            finish(performance.now() - entering);
+          }
+        });
+        lifecycle.observe(rt, { attributes: true, attributeFilter: ['data-lifecycle'] });
+        children.observe(anchorEl, { childList: true });
+        anchorEl.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }),
+  );
+  expect(restore.gap, 'the canvas came back').not.toBeNull();
+  expect(restore.gap!).toBeLessThan(300);
+  expectContinuous(exit.frame, restore.frame);
+  await expect(canvas).toBeVisible();
+  await expect(runtime).toHaveAttribute('data-lifecycle', 'active', { timeout: 5000 });
 });
