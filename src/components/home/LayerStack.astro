@@ -4,7 +4,7 @@
  * Geometry is fixed (six plates), so label positions are plain CSS,
  * which keeps the component free of inline styles (CSP) and of JS.
  */
-import { layers } from '@/data/layers';
+import { layers, type LayerId } from '@/data/layers';
 import { useI18n } from '@/i18n';
 import { home } from '@/i18n/ui/home';
 
@@ -19,6 +19,90 @@ const T = 9; // plate thickness
 const G = 80; // vertical pitch between plates
 const Y0 = 12;
 
+/*
+ * One motif per plate, etched in square space (0..150) before the iso
+ * transform, on one shared field (15..135) so the six plates read as a set.
+ * Three weights give each plate its hierarchy:
+ *   base  quiet structure, solid (the panel, the table, the lattice);
+ *   key   the one or two marks the motif is about, brighter;
+ *   flow  a single path that carries the signal: drawn as a solid track with
+ *         dashes travelling along it, so dashes never break up the structure.
+ * Every plate but the top one is covered where x and y are both under ~79
+ * (the back quarter), so key marks and flows sit in the visible front L.
+ * Nodes are [x, y, r, key?]. Schematic only: no parts, no protocol, no timing.
+ */
+interface Etch {
+  base?: string;
+  key?: string;
+  flow: string;
+  nodes?: [number, number, number, boolean?][];
+}
+
+const etch: Record<LayerId, Etch> = {
+  // Interfaces: a window of panels; the hero panel holds the focus ring.
+  web: {
+    base: 'M15 15h120v120H15zM15 37.5h120M45 37.5v97.5M60 97.5h25v22.5H60zM95 97.5h25v22.5H95z',
+    key: 'M60 52.5h60v30H60z',
+    flow: 'M54 46.5h72v42H54z',
+  },
+  // APIs and data: a table of rows on a key column; one record is selected.
+  backend: {
+    base: 'M15 15h120v120H15zM15 39h120M15 63h120M15 87h120M15 111h120M39 15v120',
+    flow: 'M15 87h120v24H15z',
+    nodes: [
+      [27, 51, 3],
+      [27, 75, 3],
+      [27, 99, 4, true],
+      [27, 123, 3],
+    ],
+  },
+  // Sockets and media: one route between two endpoints.
+  realtime: {
+    flow: 'M22.5 112.5H97.5V37.5H127.5',
+    nodes: [
+      [97.5, 112.5, 3],
+      [97.5, 37.5, 3],
+      [22.5, 112.5, 5, true],
+      [127.5, 37.5, 5, true],
+    ],
+  },
+  // Local-first intelligence: every node answers through the local hub.
+  ai: {
+    base: 'M90 90 121.8 121.8M90 90 78.4 133.5M90 90 58.2 58.2M90 90 133.5 78.4',
+    flow: 'M46.5 101.6 90 90 101.6 46.5',
+    nodes: [
+      [121.8, 121.8, 3.5],
+      [78.4, 133.5, 3.5],
+      [58.2, 58.2, 3.5],
+      [133.5, 78.4, 3.5],
+      [46.5, 101.6, 4, true],
+      [101.6, 46.5, 4, true],
+      [90, 90, 8, true],
+    ],
+  },
+  // Firmware and radio: one generic package with two traces to its pads.
+  hardware: {
+    base: 'M67.5 78.75h-10M67.5 90h-10M67.5 101.25h-10M112.5 78.75h10M112.5 90h10M112.5 101.25h10M78.75 67.5v-10M90 67.5v-10M101.25 67.5v-10M78.75 112.5v10M90 112.5v10M101.25 112.5v10',
+    key: 'M67.5 67.5h45v45h-45z',
+    flow: 'M57.5 90H22.5M90 57.5V22.5',
+    nodes: [
+      [76.5, 76.5, 2.2],
+      [22.5, 90, 3.5, true],
+      [90, 22.5, 3.5, true],
+    ],
+  },
+  // Boot and kernel: a regular lattice; boot climbs to the kernel cell.
+  system: {
+    base: 'M15 15h120v120H15zM39 15v120M63 15v120M87 15v120M111 15v120M15 39h120M15 63h120M15 87h120M15 111h120',
+    key: 'M87 87h24v24H87z',
+    flow: 'M27 123H51V99H99',
+    nodes: [
+      [27, 123, 3.5, true],
+      [99, 99, 4.5, true],
+    ],
+  },
+};
+
 const plates = layers.map((layer, i) => {
   const y = Y0 + i * G;
   const left = `${CX - HW},${y + S / 2}`;
@@ -27,6 +111,7 @@ const plates = layers.map((layer, i) => {
   return {
     ...layer,
     index: i,
+    etch: etch[layer.id],
     y,
     matrix: `matrix(0.866 0.5 -0.866 0.5 ${CX} ${y})`,
     leftFace: `${left} ${bottom} ${CX},${y + S + T} ${CX - HW},${y + S / 2 + T}`,
@@ -37,47 +122,6 @@ const plates = layers.map((layer, i) => {
     lead: { x1: CX + HW + 6, x2: 326, y: y + S / 2 },
   };
 });
-
-/* Etched patterns, drawn in square space (0..150) before the iso transform. */
-const etch: Record<string, string> = {
-  web: 'M16 16h118v118H16zM16 30h118M46 30v104M56 40h68v22H56zM56 72h30v28H56zM94 72h30v28H94zM56 110h68M56 118h52M56 126h60',
-  backend:
-    'M16 16h118v118H16zM16 32h118M16 50h118M16 68h118M16 86h118M16 104h118M16 122h118M50 16v118M98 16v118M21 38h6v6h-6zM21 56h6v6h-6zM21 74h6v6h-6z',
-  realtime:
-    'M8 75c12-26 24-26 36 0s24 26 36 0 24-26 36 0 24 26 36 0M8 96c12-18 24-18 36 0s24 18 36 0 24-18 36 0 24 18 36 0M8 54c12-18 24-18 36 0s24 18 36 0 24-18 36 0 24 18 36 0',
-  ai: 'M75 75 32 30M75 75l0-50M75 75l46-36M75 75 38 84M75 75l50 26M75 75l-14 48M75 75l30 50M32 30l43-5M75 25l46 14M38 84l-6-54M125 101l-4-62M61 123l44 2',
-  hardware:
-    'M54 54h42v42H54zM60 54V40M68 54V34h-30M76 54V22M84 54V40h36M90 54V28M60 96v14M68 96v24h-40M76 96v30M84 96v18h34M90 96v10M54 62H36M54 70H22v-30M54 78H30M54 86H40v28M96 62h18M96 70h28v-24M96 78h22M96 86h14v30',
-  system:
-    'M16 16h40v18H16zM60 16h74v18H60zM16 40h86v18H16zM106 40h28v18h-28zM16 64h13v18H16zM31 64h13v18H31zM46 64h13v18H46zM61 64h13v18H61zM76 64h13v18H76zM91 64h13v18H91zM106 64h28v18h-28zM16 88h118v18H16zM16 112h58v22H16zM78 112h56v22H78zM24 88l12 18M40 88l12 18M56 88l12 18M72 88l12 18M88 88l12 18M104 88l12 18M120 88l12 18',
-};
-
-const nodes: Record<string, [number, number, number][]> = {
-  ai: [
-    [75, 75, 7],
-    [32, 30, 3.5],
-    [75, 25, 3.5],
-    [121, 39, 3.5],
-    [38, 84, 3.5],
-    [125, 101, 3.5],
-    [61, 123, 3.5],
-    [105, 125, 3.5],
-  ],
-  hardware: [
-    [38, 34, 2.6],
-    [28, 120, 2.6],
-    [120, 40, 2.6],
-    [118, 114, 2.6],
-    [22, 40, 2.6],
-    [124, 46, 2.6],
-    [40, 114, 2.6],
-    [110, 116, 2.6],
-  ],
-  realtime: [
-    [8, 75, 3],
-    [152, 75, 3],
-  ],
-};
 ---
 
 <div class="stack" role="group" aria-label={l(home.hero.stack)}>
@@ -95,9 +139,12 @@ const nodes: Record<string, [number, number, number][]> = {
           <g transform={p.matrix}>
             <rect class="face-top" width={S} height={S} />
             <g clip-path="url(#plate-clip)" class="etch">
-              <path d={etch[p.id]} />
-              {(nodes[p.id] ?? []).map(([x, y, r]) => (
-                <circle cx={x} cy={y} r={r} />
+              {p.etch.base && <path class="e-base" d={p.etch.base} />}
+              <path class="e-track" d={p.etch.flow} />
+              {p.etch.key && <path class="e-key" d={p.etch.key} />}
+              <path class="e-flow" d={p.etch.flow} />
+              {(p.etch.nodes ?? []).map(([x, y, r, key]) => (
+                <circle class:list={[key ? 'e-key' : 'e-base']} cx={x} cy={y} r={r} />
               ))}
             </g>
             <rect class="face-edge" width={S} height={S} />
@@ -188,19 +235,30 @@ const nodes: Record<string, [number, number, number][]> = {
     vector-effect: non-scaling-stroke;
   }
 
+  /* Base and track stay quiet; key marks and the flow carry the plate. */
   .etch path,
   .etch circle {
     fill: none;
-    stroke: color-mix(in oklch, var(--accent) calc(var(--lit) * 100%), var(--steel-dim));
+    stroke: color-mix(in oklch, var(--accent) calc(var(--lit) * 60%), var(--steel-dim));
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
   }
 
   .etch circle {
     fill: var(--ink-1);
   }
 
-  .plate[data-layer='realtime'] .etch path {
+  .etch :is(.e-key, .e-flow) {
+    stroke: color-mix(in oklch, var(--accent) calc(var(--lit) * 100%), var(--fg-3));
+    stroke-width: 1.5;
+  }
+
+  .etch .e-flow {
+    stroke-dasharray: 8 18;
+  }
+
+  .plate[data-layer='realtime'] .etch .e-flow {
     stroke-dasharray: 6 5;
   }
 
@@ -434,109 +492,77 @@ const nodes: Record<string, [number, number, number][]> = {
       animation: fade-in var(--dur-content) var(--ease-out) 440ms backwards;
     }
 
-    /* Circuit trace signals flow across all plates and accelerate when a layer is lit. */
-    .plate .etch path {
-      stroke-dasharray: 8 18;
+    /* Each plate's flow carries its signal, faster when the layer is lit;
+       the nodes breathe and swell with --lit. */
+    .plate .etch .e-flow {
       animation: signal 8.5s linear infinite;
     }
-    .plate[data-layer='realtime'] .etch path {
-      stroke-dasharray: 6 5;
+    .plate[data-layer='realtime'] .etch .e-flow {
       animation-duration: 3.4s;
     }
     .plate .etch circle {
       transform-box: fill-box;
       transform-origin: center;
-      transition: transform var(--dur-ui) var(--ease-out);
+      scale: calc(1 + var(--lit) * 0.22);
       animation: node-pulse 4.6s ease-in-out infinite alternate;
     }
-    .plate:nth-child(2) .etch path {
+    .plate:nth-child(2) .etch .e-flow {
       animation-delay: -1.4s;
     }
-    .plate:nth-child(3) .etch path {
+    .plate:nth-child(3) .etch .e-flow {
       animation-delay: -2.8s;
     }
-    .plate:nth-child(4) .etch path {
+    .plate:nth-child(4) .etch .e-flow {
       animation-delay: -4.2s;
     }
-    .plate:nth-child(5) .etch path {
+    .plate:nth-child(5) .etch .e-flow {
       animation-delay: -5.6s;
     }
-    .plate:nth-child(6) .etch path {
+    .plate:nth-child(6) .etch .e-flow {
       animation-delay: -7s;
     }
-    .plate[data-lit],
     .stack:has(
         [data-layer='web'] a:is(:hover, :focus-visible, :active),
         .plate[data-layer='web']:hover
       )
       .plate[data-layer='web']
       .etch
-      circle,
+      .e-flow,
     .stack:has(
         [data-layer='backend'] a:is(:hover, :focus-visible, :active),
         .plate[data-layer='backend']:hover
       )
       .plate[data-layer='backend']
       .etch
-      circle,
-    .stack:has(
-        [data-layer='ai'] a:is(:hover, :focus-visible, :active),
-        .plate[data-layer='ai']:hover
-      )
-      .plate[data-layer='ai']
-      .etch
-      circle,
-    .stack:has(
-        [data-layer='hardware'] a:is(:hover, :focus-visible, :active),
-        .plate[data-layer='hardware']:hover
-      )
-      .plate[data-layer='hardware']
-      .etch
-      circle {
-      transform: scale(1.22);
-    }
-    .stack:has(
-        [data-layer='web'] a:is(:hover, :focus-visible, :active),
-        .plate[data-layer='web']:hover
-      )
-      .plate[data-layer='web']
-      .etch
-      path,
-    .stack:has(
-        [data-layer='backend'] a:is(:hover, :focus-visible, :active),
-        .plate[data-layer='backend']:hover
-      )
-      .plate[data-layer='backend']
-      .etch
-      path,
+      .e-flow,
     .stack:has(
         [data-layer='realtime'] a:is(:hover, :focus-visible, :active),
         .plate[data-layer='realtime']:hover
       )
       .plate[data-layer='realtime']
       .etch
-      path,
+      .e-flow,
     .stack:has(
         [data-layer='ai'] a:is(:hover, :focus-visible, :active),
         .plate[data-layer='ai']:hover
       )
       .plate[data-layer='ai']
       .etch
-      path,
+      .e-flow,
     .stack:has(
         [data-layer='hardware'] a:is(:hover, :focus-visible, :active),
         .plate[data-layer='hardware']:hover
       )
       .plate[data-layer='hardware']
       .etch
-      path,
+      .e-flow,
     .stack:has(
         [data-layer='system'] a:is(:hover, :focus-visible, :active),
         .plate[data-layer='system']:hover
       )
       .plate[data-layer='system']
       .etch
-      path {
+      .e-flow {
       animation-duration: 2.2s;
     }
   }
@@ -546,7 +572,7 @@ const nodes: Record<string, [number, number, number][]> = {
       .stack
       .plate[data-layer='realtime']
       .etch
-      path {
+      .e-flow {
       animation-play-state: running;
     }
   }
