@@ -124,7 +124,10 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
         </dl>
 
         <div class="actions">
-          <Button href={href('/open-source/blueprint')}>{b.read}</Button>
+          <Button href={href('/open-source/blueprint-v2')}>{u.guide.read}</Button>
+          <Button href={href('/open-source/blueprint')} variant="secondary">
+            {b.read}
+          </Button>
           <Button
             href="/open-source/CLAUDE.md"
             variant="secondary"
@@ -373,6 +376,7 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
   /* ---------- Blueprint: the document drawn as a sheet, facts beside it ---------- */
   .blueprint {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xl);
   }
 
@@ -479,6 +483,11 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
   .facts dd {
     margin-top: var(--space-3xs);
     color: var(--fg);
+  }
+
+  .actions > :global(.btn) {
+    max-width: 100%;
+    white-space: normal;
   }
 
   .actions {
