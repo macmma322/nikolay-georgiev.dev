@@ -47,6 +47,17 @@ const year = new Date().getFullYear();
         type="button"
         class="secret-portal"
         data-portal="https://contracts.nikolay-georgiev.dev/"
+        data-portal-kind="contracts"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <span class="portal-dot"></span>
+      </button>
+      <button
+        type="button"
+        class="secret-portal"
+        data-portal="https://knowledge.nikolay-georgiev.dev/"
+        data-portal-kind="knowledge"
         tabindex="-1"
         aria-hidden="true"
       >
@@ -57,17 +68,25 @@ const year = new Date().getFullYear();
 </footer>
 
 <script>
-  const portal = document.querySelector<HTMLElement>('[data-portal]');
-  if (portal) {
+  // Two discreet owner doorways: contracts and the knowledge hub. Both
+  // destinations sit behind their own sign-in, so the dots only save typing.
+  for (const portal of document.querySelectorAll<HTMLElement>('[data-portal]')) {
     portal.addEventListener('click', () => {
-      window.location.href = portal.dataset['portal'] || 'https://contracts.nikolay-georgiev.dev/';
+      const target = portal.dataset['portal'];
+      if (target) window.location.href = target;
     });
   }
-  // Hidden shortcut: Ctrl+Shift+W or Cmd+Shift+W navigates directly to workspace
+  // Hidden shortcuts, matched on the physical key so they also work with a
+  // Cyrillic layout: Ctrl/Cmd+Shift+W opens contracts, Ctrl/Cmd+Shift+K the hub.
+  const shortcuts: Record<string, string> = {
+    KeyW: 'https://contracts.nikolay-georgiev.dev/',
+    KeyK: 'https://knowledge.nikolay-georgiev.dev/',
+  };
   window.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'W' || e.key === 'w')) {
+    const target = shortcuts[e.code];
+    if (target && (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey) {
       e.preventDefault();
-      window.location.href = 'https://contracts.nikolay-georgiev.dev/';
+      window.location.href = target;
     }
   });
 </script>
@@ -197,5 +216,12 @@ const year = new Date().getFullYear();
     box-shadow:
       0 0 8px #6366f1,
       0 0 14px #6366f1;
+  }
+
+  .secret-portal[data-portal-kind='knowledge']:is(:hover, :focus-visible) .portal-dot {
+    background: #14b8a6;
+    box-shadow:
+      0 0 8px #14b8a6,
+      0 0 14px #14b8a6;
   }
 </style>
