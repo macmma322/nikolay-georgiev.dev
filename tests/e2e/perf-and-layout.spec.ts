@@ -122,9 +122,12 @@ test.describe('floating UI safe-area & collision regressions', () => {
         window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
       );
       const dockBox = (await page.locator('music-experience').boundingBox())!;
-      const portalBox = (await page.locator('.site-footer .secret-portal').boundingBox())!;
-      expect(overlaps(dockBox, portalBox)).toBe(false);
-      expect(await isHitTestable(page, '.site-footer .secret-portal')).toBe(true);
+      for (const kind of ['contracts', 'knowledge']) {
+        const sel = `.site-footer [data-portal-kind="${kind}"]`;
+        const portalBox = (await page.locator(sel).boundingBox())!;
+        expect(overlaps(dockBox, portalBox), `${path} ${kind} portal under vinyl dock`).toBe(false);
+        expect(await isHitTestable(page, sel)).toBe(true);
+      }
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
         `${path} overflowed horizontally`,
