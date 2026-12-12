@@ -45,8 +45,10 @@ test.describe('floating UI safe-area & collision regressions', () => {
       );
       const dockBox = (await page.locator('music-experience').boundingBox())!;
       for (const sel of [
-        '.site-footer .secret-portal',
-        '.site-footer .portal-dot',
+        '.site-footer [data-portal-kind="contracts"]',
+        '.site-footer [data-portal-kind="contracts"] .portal-dot',
+        '.site-footer [data-portal-kind="knowledge"]',
+        '.site-footer [data-portal-kind="knowledge"] .portal-dot',
         '.site-footer .copyright-line',
         '.site-footer .baseline a.footer-link',
         '.site-footer [data-avatar-toggle]',
@@ -64,12 +66,15 @@ test.describe('floating UI safe-area & collision regressions', () => {
       if (width >= 1000) {
         await page.locator('electricity-controls summary').click();
         const panelBox = (await page.locator('electricity-controls .controls').boundingBox())!;
-        const portalBox = (await page.locator('.site-footer .secret-portal').boundingBox())!;
-        expect(
-          overlaps(panelBox, portalBox),
-          `controls popover overlapped portal indicator at ${width}x${height}`,
-        ).toBe(false);
-        expect(await isHitTestable(page, '.site-footer .secret-portal')).toBe(true);
+        for (const kind of ['contracts', 'knowledge']) {
+          const sel = `.site-footer [data-portal-kind="${kind}"]`;
+          const portalBox = (await page.locator(sel).boundingBox())!;
+          expect(
+            overlaps(panelBox, portalBox),
+            `controls popover overlapped ${kind} portal at ${width}x${height}`,
+          ).toBe(false);
+          expect(await isHitTestable(page, sel)).toBe(true);
+        }
       }
 
       expect(
