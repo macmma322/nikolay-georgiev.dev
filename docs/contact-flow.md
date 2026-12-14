@@ -97,9 +97,14 @@ anything else fails the build.
   name, an email and the topic; match them to the brief by name, email or the
   reference the visitor was shown.
 - **Google's interface follows Google's language**, not the page's.
-- **No analytics.** The site has none ("No trackers, no cookies"), so the
-  funnel events in the brief were not added. The Google embed may set Google's
-  cookies, which is why it loads only on request.
+- **No visitor analytics.** The site has no trackers and sets no cookies
+  ("No trackers, no cookies"), so the funnel events in the brief were not
+  added. The Google embed may set Google's cookies, which is why it loads only
+  on request. The one exception is the WebMCP call count
+  (`src/scripts/webmcp.ts`): when a browser agent calls a site tool, a beacon
+  to `/webmcp/call` carries the tool name only, with no arguments, results,
+  cookies or identifiers, and Caddy answers 204. The access log line it leaves
+  is the whole record, the same log every page request already writes.
 - **The booking window on Google is 30 days.** The agreed rule is 14; on
   28 October the public page offered times up to 27 November. Hours, days and
   time zone match. Change it in Google Calendar (booking window, "maximum
