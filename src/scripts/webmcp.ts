@@ -84,14 +84,24 @@ function invalid(schema: Schema, input: unknown): string | null {
 }
 
 let index: Promise<Index> | undefined;
-const load = (signal: AbortSignal) =>
-  (index ??= fetch('/webmcp.json', { signal, credentials: 'omit' }).then((r) => {
-    if (!r.ok) throw new Error(`site data unavailable (${r.status})`);
-    return r.json() as Promise<Index>;
-  })).catch((error: unknown) => {
-    index = undefined;
-    throw error;
+// One shared fetch, never tied to a caller's signal: cancelling one call must
+// not fail another that waits on the same request.
+const load = (signal: AbortSignal) => {
+  index ??= fetch('/webmcp.json', { credentials: 'omit' })
+    .then((r) => {
+      if (!r.ok) throw new Error(`site data unavailable (${r.status})`);
+      return r.json() as Promise<Index>;
+    })
+    .catch((error: unknown) => {
+      index = undefined;
+      throw error;
+    });
+  signal.throwIfAborted();
+  return new Promise<Index>((resolve, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+    index!.then(resolve, reject);
   });
+};
 
 const words = (s: unknown) => String(s ?? '').toLowerCase();
 const matches = (query: string, fields: unknown[]) => {

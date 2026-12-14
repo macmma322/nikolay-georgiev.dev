@@ -37,7 +37,7 @@ function docSections() {
         .map((part, i) => {
           const heading = i === 0 ? title : (part.split('\n', 1)[0] ?? '').trim();
           const body = i === 0 ? part.replace(/^# .+$/m, '') : part.slice(heading.length);
-          return { path, section: heading, url, text: plain(body).slice(0, 600) };
+          return { path, section: heading, url, text: plain(body) };
         })
         // scripts/audit-dist.mjs rejects env-file names in served files; those few
         // sections stay reachable through the linked source.

@@ -101,3 +101,25 @@ test('without WebMCP the page loads no tool data and logs no errors', async ({ p
   expect(errors).toEqual([]);
   expect(fetched).toEqual([]);
 });
+
+test('search reaches text deep inside long blueprint sections', async ({ page }) => {
+  await withModelContext(page);
+  const docs = await call(page, 'search_blueprint_docs', { query: 'playwright' });
+  expect(docs.ok.length).toBeGreaterThan(0);
+  expect(docs.ok.every((d: { text: string }) => d.text.length <= 300)).toBe(true);
+});
+
+test('cancelling one call does not fail another waiting on the same data', async ({ page }) => {
+  await withModelContext(page);
+  const result = await page.evaluate(async () => {
+    const tools = (window as unknown as { __tools: { name: string; execute: Function }[] }).__tools;
+    const tool = tools.find((t) => t.name === 'list_skills')!;
+    const first = new AbortController();
+    const a = tool.execute({}, { signal: first.signal });
+    const b = tool.execute({}, { signal: new AbortController().signal });
+    first.abort();
+    const [ra, rb] = await Promise.allSettled([a, b]);
+    return { a: ra.status, b: rb.status };
+  });
+  expect(result).toEqual({ a: 'rejected', b: 'fulfilled' });
+});
