@@ -1,0 +1,103 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Tool contracts for src/scripts/webmcp.ts. Browsers with WebMCP are still
+// behind a flag or origin trial, so a stand-in document.modelContext records
+// what the page registers; the tests then call each tool as an agent would.
+
+const EXPECTED = ['search_projects', 'get_project', 'list_skills', 'search_blueprint_docs'];
+
+async function withModelContext(page: Page, path = '/') {
+  await page.addInitScript(() => {
+    const tools: Record<string, unknown>[] = [];
+    Object.defineProperty(document, 'modelContext', {
+      value: {
+        registerTool: (tool: Record<string, unknown>) => (tools.push(tool), Promise.resolve()),
+      },
+    });
+    (window as unknown as { __tools: unknown }).__tools = tools;
+  });
+  await page.goto(path);
+  await page.waitForFunction(
+    () => (window as unknown as { __tools: unknown[] }).__tools.length > 0,
+  );
+}
+
+const call = (page: Page, name: string, input: unknown) =>
+  page.evaluate(
+    async ([n, i]) => {
+      const tools = (window as unknown as { __tools: { name: string; execute: Function }[] })
+        .__tools;
+      const tool = tools.find((t) => t.name === n)!;
+      try {
+        return { ok: JSON.parse(await tool.execute(i, { signal: new AbortController().signal })) };
+      } catch (e) {
+        return { error: String((e as Error).message) };
+      }
+    },
+    [name, input] as const,
+  );
+
+test('registers only the four read-only tools, with closed input schemas', async ({ page }) => {
+  await withModelContext(page);
+  const tools = await page.evaluate(() =>
+    (window as unknown as { __tools: Record<string, any>[] }).__tools.map((t) => ({
+      name: t.name,
+      readOnly: t.annotations?.readOnlyHint,
+      closed: t.inputSchema?.additionalProperties === false,
+      described: typeof t.description === 'string' && t.description.length > 20,
+    })),
+  );
+  expect(tools.map((t) => t.name)).toEqual(EXPECTED);
+  for (const t of tools) expect(t).toMatchObject({ readOnly: true, closed: true, described: true });
+});
+
+test('tools return public data in the page language', async ({ page }) => {
+  await withModelContext(page, '/bg');
+  const all = await call(page, 'search_projects', { limit: 10 });
+  expect(all.ok.length).toBeGreaterThan(3);
+  expect(all.ok[0].url).toContain('/bg/work/');
+
+  const one = await call(page, 'get_project', { slug: all.ok[0].slug, locale: 'en' });
+  expect(one.ok.url).not.toContain('/bg/');
+  expect(one.ok.stack.length).toBeGreaterThan(0);
+
+  const skills = await call(page, 'list_skills', { status: 'verified' });
+  expect(skills.ok.every((s: { status: string }) => s.status === 'verified')).toBe(true);
+
+  const docs = await call(page, 'search_blueprint_docs', { query: 'knowledge', limit: 3 });
+  expect(docs.ok.length).toBeGreaterThan(0);
+  expect(docs.ok[0].url).toMatch(
+    /^https:\/\/github\.com\/macmma322\/engineering-blueprint\/blob\/[0-9a-f]{40}\//,
+  );
+});
+
+test('untrusted arguments are rejected before any work', async ({ page }) => {
+  await withModelContext(page);
+  const cases: [string, unknown, RegExp][] = [
+    ['get_project', {}, /missing argument: slug/],
+    ['get_project', { slug: '../../etc' }, /invalid format/],
+    ['get_project', { slug: 'nope' }, /no public project/],
+    ['search_projects', { query: 'x'.repeat(101) }, /at most 100/],
+    ['search_projects', { limit: 1000 }, /from 1 to 10/],
+    ['search_projects', { locale: 'de' }, /one of en, bg/],
+    ['list_skills', { status: 'missing' }, /one of verified/],
+    ['search_blueprint_docs', { query: 'a', extra: 1 }, /unknown argument: extra/],
+    ['search_blueprint_docs', 'not an object', /must be an object/],
+  ];
+  for (const [name, input, message] of cases) {
+    expect((await call(page, name, input)).error, `${name} ${JSON.stringify(input)}`).toMatch(
+      message,
+    );
+  }
+});
+
+test('without WebMCP the page loads no tool data and logs no errors', async ({ page }) => {
+  const errors: string[] = [];
+  const fetched: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (r) => r.url().includes('webmcp') && fetched.push(r.url()));
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  expect(errors).toEqual([]);
+  expect(fetched).toEqual([]);
+});
