@@ -61,11 +61,18 @@ test('tools return public data in the page language', async ({ page }) => {
   expect(one.ok.url).not.toContain('/bg/');
   expect(one.ok.stack.length).toBeGreaterThan(0);
 
-  const skills = await call(page, 'list_skills', { status: 'verified' });
+  const skills = await call(page, 'list_skills', { status: 'verified', kind: 'practice' });
+  expect(skills.ok.length).toBeGreaterThan(0);
   expect(skills.ok.every((s: { status: string }) => s.status === 'verified')).toBe(true);
+  const techs = await call(page, 'list_skills', { kind: 'technology' });
+  expect(techs.ok.map((t: { name: string }) => t.name)).toContain('TypeScript');
 
   const docs = await call(page, 'search_blueprint_docs', { query: 'knowledge', limit: 3 });
   expect(docs.ok.length).toBeGreaterThan(0);
+  for (const d of docs.ok) {
+    // The match may sit past the returned snippet; path and section are never cut.
+    expect(`${d.path} ${d.section} ${d.text}`.toLowerCase()).toContain('knowledge');
+  }
   expect(docs.ok[0].url).toMatch(
     /^https:\/\/github\.com\/macmma322\/engineering-blueprint\/blob\/[0-9a-f]{40}\//,
   );
@@ -73,22 +80,28 @@ test('tools return public data in the page language', async ({ page }) => {
 
 test('untrusted arguments are rejected before any work', async ({ page }) => {
   await withModelContext(page);
+  const fetched: string[] = [];
+  page.on('request', (r) => r.url().includes('/webmcp.json') && fetched.push(r.url()));
   const cases: [string, unknown, RegExp][] = [
     ['get_project', {}, /missing argument: slug/],
     ['get_project', { slug: '../../etc' }, /invalid format/],
-    ['get_project', { slug: 'nope' }, /no public project/],
     ['search_projects', { query: 'x'.repeat(101) }, /at most 100/],
     ['search_projects', { limit: 1000 }, /from 1 to 10/],
     ['search_projects', { locale: 'de' }, /one of en, bg/],
     ['list_skills', { status: 'missing' }, /one of verified/],
     ['search_blueprint_docs', { query: 'a', extra: 1 }, /unknown argument: extra/],
     ['search_blueprint_docs', 'not an object', /must be an object/],
+    ['search_projects', { toString: 'x' }, /unknown argument: toString/],
+    ['search_projects', { constructor: 'x' }, /unknown argument: constructor/],
   ];
   for (const [name, input, message] of cases) {
     expect((await call(page, name, input)).error, `${name} ${JSON.stringify(input)}`).toMatch(
       message,
     );
   }
+  expect(fetched, 'invalid calls must not load the tool data').toEqual([]);
+  // A well-formed call for a missing project does load it, then says so.
+  expect((await call(page, 'get_project', { slug: 'nope' })).error).toMatch(/no public project/);
 });
 
 test('without WebMCP the page loads no tool data and logs no errors', async ({ page }) => {

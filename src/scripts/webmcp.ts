@@ -59,7 +59,7 @@ function invalid(schema: Schema, input: unknown): string | null {
   }
   const value = input as Json;
   for (const key of Object.keys(value)) {
-    if (!(key in schema.properties)) return `unknown argument: ${key}`;
+    if (!Object.hasOwn(schema.properties, key)) return `unknown argument: ${key}`;
   }
   for (const key of schema.required ?? []) {
     if (value[key] === undefined) return `missing argument: ${key}`;
@@ -188,7 +188,7 @@ const tools: Tool[] = [
     name: 'list_skills',
     title: 'List engineering skills',
     description:
-      'List the engineering practices shown on the CV page, each with its status (verified, related, learning) and the case studies that evidence it.',
+      'List the public engineering skills: practices (status verified, related or learning, with evidence) and technologies (level core, working or learning, with category), each with the case studies that show it.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -196,15 +196,24 @@ const tools: Tool[] = [
           type: 'string',
           enum: ['verified', 'related', 'learning'],
           maxLength: 10,
-          description: 'Only skills with this status.',
+          description: 'Only practices with this status (technologies are not filtered by it).',
+        },
+        kind: {
+          type: 'string',
+          enum: ['practice', 'technology'],
+          maxLength: 10,
+          description: 'Only practices or only technologies.',
         },
         locale,
       },
       additionalProperties: false,
     },
-    run: ({ status, locale: l = pageLocale() }, data) =>
+    run: ({ status, kind, locale: l = pageLocale() }, data) =>
       data.skills[l as Locale].filter(
-        (s) => s['status'] !== 'missing' && (!status || s['status'] === status),
+        (s) =>
+          (!kind || s['kind'] === kind) &&
+          (s['kind'] === 'technology' ||
+            (s['status'] !== 'missing' && (!status || s['status'] === status))),
       ),
   },
   {
@@ -247,26 +256,31 @@ if (modelContext && typeof modelContext.registerTool === 'function') {
   // Tools live as long as the document; the signal is the spec's removal handle.
   const lifetime = new AbortController();
   for (const tool of tools) {
-    const registered = modelContext.registerTool(
-      {
-        name: tool.name,
-        title: tool.title,
-        description: tool.description,
-        inputSchema: tool.inputSchema,
-        annotations: { readOnlyHint: true },
-        async execute(input, { signal }) {
-          const error = invalid(tool.inputSchema, input ?? {});
-          if (error) throw new TypeError(error);
-          const result = JSON.stringify(tool.run(input ?? {}, await load(signal)));
-          count(tool.name);
-          return result.length > MAX_RESULT_CHARS
-            ? JSON.stringify({ error: 'result too large; narrow the query' })
-            : result;
+    // A browser that refuses one tool (policy, duplicate name), by throwing or
+    // by rejecting, must not stop the others or the page.
+    try {
+      const registered = modelContext.registerTool(
+        {
+          name: tool.name,
+          title: tool.title,
+          description: tool.description,
+          inputSchema: tool.inputSchema,
+          annotations: { readOnlyHint: true },
+          async execute(input, { signal }) {
+            const error = invalid(tool.inputSchema, input ?? {});
+            if (error) throw new TypeError(error);
+            const result = JSON.stringify(tool.run(input ?? {}, await load(signal)));
+            count(tool.name);
+            return result.length > MAX_RESULT_CHARS
+              ? JSON.stringify({ error: 'result too large; narrow the query' })
+              : result;
+          },
         },
-      },
-      { signal: lifetime.signal },
-    );
-    // A browser that refuses one tool (policy, duplicate name) must not stop the page.
-    Promise.resolve(registered).catch(() => {});
+        { signal: lifetime.signal },
+      );
+      Promise.resolve(registered).catch(() => {});
+    } catch {
+      // Skipped; the remaining tools still register.
+    }
   }
 }

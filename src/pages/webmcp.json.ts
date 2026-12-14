@@ -3,6 +3,7 @@ import { LOCALES } from '@/i18n';
 import { localizePath } from '@/i18n';
 import { getProjects } from '@/lib/projects';
 import { practices } from '@/data/skills';
+import { tech, techName } from '@/data/tech';
 import { BLUEPRINT_REPO } from '@/data/open-source';
 import mirror from '../../scripts/blueprint-mirror.json';
 
@@ -71,13 +72,27 @@ export const GET: APIRoute = async ({ site }) => {
   const skills = Object.fromEntries(
     LOCALES.map((locale) => [
       locale,
-      practices.map((p) => ({
-        id: p.id,
-        name: p.name[locale],
-        status: p.status,
-        evidence: p.evidence[locale],
-        projects: p.projects ?? [],
-      })),
+      [
+        ...practices.map((p) => ({
+          kind: 'practice',
+          id: p.id,
+          name: p.name[locale],
+          status: p.status,
+          evidence: p.evidence[locale],
+          projects: p.projects ?? [],
+        })),
+        // Technologies as the home page and CV list them; 'planned' is not a skill yet.
+        ...tech
+          .filter((t) => t.level !== 'planned')
+          .map((t) => ({
+            kind: 'technology',
+            id: t.id,
+            name: techName(t, locale),
+            level: t.level,
+            category: t.category,
+            projects: t.proof,
+          })),
+      ],
     ]),
   );
   const body = { blueprintCommit: mirror.commit, projects, skills, docs: docSections() };
