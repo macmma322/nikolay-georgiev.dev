@@ -76,6 +76,13 @@
 		file_server
 	}
 
+	# WebMCP call counter (src/scripts/webmcp.ts): the beacon carries only the
+	# tool name, and the access log is the record. Nothing is stored here.
+	@webmcpCall path /webmcp/call
+	handle @webmcpCall {
+		respond 204
+	}
+
 	# The private workspace lives on its own domain. Old links keep working: the
 	# workspace redirects its former /workspace/contracts paths to the root itself.
 	# 302 while the move settles; nothing is proxied or served here any more.
