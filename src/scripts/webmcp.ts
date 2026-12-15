@@ -196,7 +196,7 @@ const tools: Tool[] = [
           type: 'string',
           enum: ['verified', 'related', 'learning'],
           maxLength: 10,
-          description: 'Only practices with this status (technologies are not filtered by it).',
+          description: 'Only practices with this status; technologies are left out when it is set.',
         },
         kind: {
           type: 'string',
@@ -212,8 +212,10 @@ const tools: Tool[] = [
       data.skills[l as Locale].filter(
         (s) =>
           (!kind || s['kind'] === kind) &&
-          (s['kind'] === 'technology' ||
-            (s['status'] !== 'missing' && (!status || s['status'] === status))),
+          // A status filter asks for practices: technologies have a level, not a status.
+          (s['kind'] === 'technology'
+            ? !status
+            : s['status'] !== 'missing' && (!status || s['status'] === status)),
       ),
   },
   {

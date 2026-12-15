@@ -64,6 +64,8 @@ test('tools return public data in the page language', async ({ page }) => {
   const skills = await call(page, 'list_skills', { status: 'verified', kind: 'practice' });
   expect(skills.ok.length).toBeGreaterThan(0);
   expect(skills.ok.every((s: { status: string }) => s.status === 'verified')).toBe(true);
+  const byStatus = await call(page, 'list_skills', { status: 'verified' });
+  expect(byStatus.ok.every((s: { kind: string }) => s.kind === 'practice')).toBe(true);
   const techs = await call(page, 'list_skills', { kind: 'technology' });
   expect(techs.ok.map((t: { name: string }) => t.name)).toContain('TypeScript');
 
