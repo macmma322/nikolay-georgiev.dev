@@ -20,6 +20,34 @@ export interface Pose {
  */
 export const CASE_ENTRY: Pose = { position: [95, 37, 63], target: [0, 23.5, 0], fov: 30 };
 
+/** A lazy-loaded GLB upgrade for one named part in a scene. */
+export interface PartEnhancement {
+  part: string;
+  object: THREE.Object3D;
+  /** File transfer size in bytes (for accurate mesh-inspector reporting). */
+  bytes: number;
+  /** Short pipeline provenance label (e.g. "Sculta + Blender GLB"). */
+  source: string;
+}
+
+/** Live scene geometry metrics exposed to the opt-in wireframe / mesh inspector. */
+export interface MeshStats {
+  triangles: number;
+  vertices: number;
+  materials: number;
+  drawCalls: number;
+  glbCount: number;
+  glbBytes: number;
+  selectedPart?: {
+    id: string;
+    triangles: number;
+    vertices: number;
+    materials: number;
+    source: string;
+    bytes?: number;
+  };
+}
+
 /** What a scene builder hands the stage. */
 export interface SceneDef {
   root: THREE.Group;
@@ -55,6 +83,8 @@ export interface SceneDef {
   focusPoses?: Record<string, Pose>;
   /** Minimum camera orbit distance in cm when inspecting smaller hardware close up. */
   minDistance?: number;
+  /** Optional progressive GLB upgrades loaded lazily after initial first frame. */
+  enhance?: () => Promise<PartEnhancement[]>;
   /** Interpolates TV/console power state (0 = standby/off, 1 = active/on). */
   setPower?: (k: number) => void;
   /** Interpolates environment lighting (0 = cinematic night, 1 = natural daylight). */

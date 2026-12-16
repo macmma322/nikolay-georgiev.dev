@@ -16,7 +16,7 @@
  * simply changes.
  */
 import type { Stage } from './setup3d/stage';
-import type { LightMode, Mode } from './setup3d/scene';
+import type { LightMode, MeshStats, Mode } from './setup3d/scene';
 
 type StageModule = typeof import('./setup3d/stage');
 let stageModule: Promise<StageModule> | null = null;
@@ -241,6 +241,26 @@ for (const explorer of document.querySelectorAll<HTMLElement>('[data-explorer]')
         );
         holder.hidden = false;
         pane.dataset.loading = '';
+        const statsEl = holder.querySelector<HTMLElement>('[data-stage-stats]');
+        const wfBtn = holder.querySelector<HTMLButtonElement>('[data-stage-wireframe]');
+        const formatStats = (st: MeshStats) => {
+          if (!statsEl) return;
+          const tLbl = statsEl.dataset.lblTris ?? 'tris';
+          const vLbl = statsEl.dataset.lblVerts ?? 'verts';
+          const mLbl = statsEl.dataset.lblMats ?? 'mats';
+          const dLbl = statsEl.dataset.lblDraws ?? 'draws';
+          const fmt = (n: number) => n.toLocaleString();
+          const sceneLine = `${fmt(st.triangles)} ${tLbl} · ${fmt(st.vertices)} ${vLbl} · ${st.materials} ${mLbl} · ${st.drawCalls} ${dLbl}`;
+          const sp = st.selectedPart;
+          const prov = sp
+            ? sp.bytes
+              ? `${sp.source} (${Math.round(sp.bytes / 1024)} KB · ${fmt(sp.triangles)} ${tLbl})`
+              : `${sp.source} (${fmt(sp.triangles)} ${tLbl})`
+            : st.glbCount > 0
+              ? `Procedural + ${st.glbCount} GLB (${Math.round(st.glbBytes / 1024)} KB)`
+              : 'Procedural Three.js';
+          statsEl.textContent = `${sceneLine} — ${prov}`;
+        };
         const stage = await mountStage(support === 'software', canvasHost, view, numbers, {
           pick: (id) => select(id),
           hover: (id) => {
@@ -256,6 +276,7 @@ for (const explorer of document.querySelectorAll<HTMLElement>('[data-explorer]')
               input.dispatchEvent(new Event('change'));
             }
           },
+          stats: formatStats,
           lost: () => {
             losses++;
             unmount(pane);
@@ -277,6 +298,10 @@ for (const explorer of document.querySelectorAll<HTMLElement>('[data-explorer]')
         if (power) stage.setPower(power.getAttribute('aria-pressed') !== 'false', false);
         const lighting = holder.querySelector<HTMLInputElement>('[data-stage-lighting]:checked');
         if (lighting) stage.setLighting(lighting.value as LightMode, false);
+        if (wfBtn?.getAttribute('aria-pressed') === 'true') {
+          stage.setWireframe(true);
+          if (statsEl) statsEl.hidden = false;
+        }
         stage.select(current ?? null, false);
         pane.dataset.live = '';
         return stage;
@@ -340,6 +365,14 @@ for (const explorer of document.querySelectorAll<HTMLElement>('[data-explorer]')
     for (const input of holder.querySelectorAll<HTMLInputElement>('[data-stage-lighting]')) {
       input.addEventListener('change', () => stage()?.setLighting(input.value as LightMode));
     }
+    const wfToggle = holder.querySelector<HTMLButtonElement>('[data-stage-wireframe]');
+    const wfStats = holder.querySelector<HTMLElement>('[data-stage-stats]');
+    wfToggle?.addEventListener('click', () => {
+      const next = wfToggle.getAttribute('aria-pressed') !== 'true';
+      wfToggle.setAttribute('aria-pressed', String(next));
+      if (wfStats) wfStats.hidden = !next;
+      stage()?.setWireframe(next);
+    });
   }
 
   if (!saveData && 'IntersectionObserver' in window) {

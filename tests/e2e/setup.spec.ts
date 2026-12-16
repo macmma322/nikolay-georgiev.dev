@@ -102,6 +102,17 @@ test.describe('3D views', () => {
     await expect(page.locator('#detail-printer')).toBeVisible();
     // The controls are buttons with names.
     await expect(pane.getByRole('button', { name: 'Reset view' })).toBeVisible();
+    // Opt-in wireframe & mesh inspection toggle shows accurate live scene geometry metrics.
+    const wf = pane.locator('[data-stage-wireframe]');
+    await expect(wf).toHaveAttribute('aria-pressed', 'false');
+    await expect(pane.locator('[data-stage-stats]')).toBeHidden();
+    await wf.click();
+    await expect(wf).toHaveAttribute('aria-pressed', 'true');
+    await expect(pane.locator('[data-stage-stats]')).toBeVisible();
+    await expect(pane.locator('[data-stage-stats]')).toContainText(/tris/);
+    await wf.click();
+    await expect(wf).toHaveAttribute('aria-pressed', 'false');
+    await expect(pane.locator('[data-stage-stats]')).toBeHidden();
     expect(errors).toEqual([]);
   });
 

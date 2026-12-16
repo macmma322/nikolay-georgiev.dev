@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0.0",
+  "generated_utc": "2026-12-08T19:55:00Z",
+  "runtime_target": "nikolay-georgiev.dev (Astro + Three.js WebGL2, strict CSP without wasm-unsafe-eval)",
+  "compression_policy": "KHR_mesh_quantization + EXT_texture_webp (zero WASM decoders); EXT_meshopt_compression and Draco intentionally excluded for CSP compliance.",
+  "assets": [
+    {
+      "id": "scarlett-2i2-4g",
+      "path": "public/setup/models/scarlett-2i2-4g.glb",
+      "part_id": "interface",
+      "product": "Focusrite Scarlett 2i2 4th Generation",
+      "verified_dimensions_mm": { "width": 180.0, "depth": 99.0, "height": 45.5 },
+      "units_in_glb": "centimeters (matching setup3d/desk.ts)",
+      "coordinate_system": "glTF 2.0 right-handed Y-up, front +Z",
+      "pipeline": [
+        "sculta 0.4.6-patched (commit afcc929145b9e225f439472562b7a4cecd4c4e9e, serde_json 1.0.157)",
+        "Blender 5.2.2 LTS headless refinement + PIL PBR legends",
+        "glTF-Transform 4.5.1 (--compress quantize --texture-compress webp --instance false)",
+        "Khronos glTF-Validator 2.0.0-dev.3.10"
+      ],
+      "bytes": 149640,
+      "triangles": 5870,
+      "vertices": 4941,
+      "materials": 9,
+      "draw_calls": 9,
+      "sha256": "c1f25c2bf434851a631c14ee99974e5d15e25e673e379977a031087378a589eb",
+      "validation": { "errors": 0, "warnings": 0, "infos": 0 }
+    },
+    {
+      "id": "stream-deck-mk2",
+      "path": "public/setup/models/stream-deck-mk2.glb",
+      "part_id": "streamdeck",
+      "product": "Elgato Stream Deck MK.2",
+      "verified_dimensions_mm": { "width": 118.0, "height": 84.0, "depth": 25.0 },
+      "units_in_glb": "centimeters (matching setup3d/desk.ts)",
+      "coordinate_system": "glTF 2.0 right-handed Y-up, front +Z tilted 43 deg",
+      "pipeline": [
+        "sculta 0.4.6-patched (commit afcc929145b9e225f439472562b7a4cecd4c4e9e, serde_json 1.0.157)",
+        "Blender 5.2.2 LTS headless refinement + 1024x512 PIL LCD key atlas",
+        "glTF-Transform 4.5.1 (--compress quantize --texture-compress webp --instance false)",
+        "Khronos glTF-Validator 2.0.0-dev.3.10"
+      ],
+      "bytes": 75168,
+      "triangles": 2286,
+      "vertices": 1718,
+      "materials": 4,
+      "draw_calls": 4,
+      "sha256": "9d9f7a92bbdf1ae8cd780f5138f59c70b6b837b98ece45fb7bcbee85325d03c0",
+      "validation": { "errors": 0, "warnings": 0, "infos": 0 }
+    },
+    {
+      "id": "rode-procaster",
+      "path": "public/setup/models/rode-procaster.glb",
+      "part_id": "mic",
+      "product": "RODE Procaster Dynamic Broadcast Microphone",
+      "verified_dimensions_mm": { "length": 214.0, "diameter": 53.0 },
+      "units_in_glb": "centimeters (matching setup3d/desk.ts)",
+      "coordinate_system": "glTF 2.0 right-handed Y-up, capsule +Y, XLR -Y",
+      "pipeline": [
+        "sculta 0.4.6-patched (commit afcc929145b9e225f439472562b7a4cecd4c4e9e, serde_json 1.0.157)",
+        "Blender 5.2.2 LTS headless refinement + woven steel mesh PBR + gold dot + 3-pin XLR",
+        "glTF-Transform 4.5.1 (--compress quantize --texture-compress webp --texture-size 256 --instance false)",
+        "Khronos glTF-Validator 2.0.0-dev.3.10"
+      ],
+      "bytes": 127224,
+      "triangles": 4572,
+      "vertices": 2872,
+      "materials": 5,
+      "draw_calls": 5,
+      "sha256": "104ce8e0b6bff729212028652d91e8dddda9ce2de7201fdf94675c28206b6b53",
+      "validation": { "errors": 0, "warnings": 0, "infos": 0 }
+    },
+    {
+      "id": "living-avatar",
+      "path": "public/avatar/me.glb",
+      "product": "Living Avatar 3D Cameo (tangent-repaired)",
+      "pipeline": [
+        "Existing skinned avatar preserved (26 nodes, 1 skin, 5 animation clips, WebP textures)",
+        "Repaired 2 zero-length TANGENT vectors via @gltf-transform/core 4.5.1 (dedup/prune/resample)",
+        "Khronos glTF-Validator 2.0.0-dev.3.10 (reduced errors 2 -> 0; meshopt rejected due to strict CSP)"
+      ],
+      "bytes": 2879796,
+      "triangles": 59100,
+      "vertices": 50286,
+      "materials": 1,
+      "animations": 5,
+      "sha256": "83de5d860c04c7c79e2939c15c8e23e338237af2b9b3b66e61b222ec32448652",
+      "validation": { "errors": 0, "warnings": 1, "infos": 0 }
+    }
+  ]
+}
