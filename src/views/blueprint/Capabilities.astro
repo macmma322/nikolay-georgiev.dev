@@ -43,7 +43,7 @@ const list = (ids: readonly string[], names: Record<string, string>) =>
 
 <DocsPage id="capabilities" title={s.title} lede={s.lede}>
   <div class="container group">
-    <form class="filters" role="search" aria-label={s.filters} data-filters hidden>
+    <form class="filters" role="search" aria-label={s.filters} data-filters>
       <label class="field field-q">
         <span class="label">{s.search}</span>
         <input type="search" name="q" autocomplete="off" spellcheck="false" />
@@ -237,7 +237,6 @@ const list = (ids: readonly string[], names: Record<string, string>) =>
         .replace('{all}', count.dataset.all ?? '');
     };
 
-    form.hidden = false;
     form.addEventListener('input', apply);
     form.addEventListener('submit', (event) => event.preventDefault());
     form.addEventListener('reset', () => setTimeout(apply));
@@ -270,8 +269,11 @@ const list = (ids: readonly string[], names: Record<string, string>) =>
     background: var(--ink-1);
   }
 
-  .filters[hidden] {
-    display: none;
+  /* Filtering needs the script; showing the bar from it would shift the page. */
+  @media (scripting: none) {
+    .filters {
+      display: none;
+    }
   }
 
   .field {
