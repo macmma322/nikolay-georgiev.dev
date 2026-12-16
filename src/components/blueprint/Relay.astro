@@ -1,0 +1,251 @@
+---
+/**
+ * A handover between people and agents, one lane each. Every step is a native
+ * <details> in one exclusive group, so it works without JavaScript. Open and
+ * hovered steps light their lane.
+ */
+import { LANES, type Beat } from '@/data/blueprint';
+import { useI18n } from '@/i18n';
+import { blueprint } from '@/i18n/ui/blueprint';
+
+interface Props {
+  name: string;
+  beats: readonly Beat[];
+}
+const { name, beats } = Astro.props;
+const { t } = useI18n(Astro);
+const s = t(blueprint).coordination;
+const steps = t(beats);
+const lanes = LANES.filter((lane) => beats.some((b) => b.lane === lane));
+---
+
+<figure class="relay" data-lanes={lanes.length}>
+  <figcaption class="notice">{s.notice}</figcaption>
+  <p class="heads label" aria-hidden="true">
+    {lanes.map((lane) => (
+      <span data-head={lane}>{s.lanes[lane]}</span>
+    ))}
+  </p>
+  <ol role="list">
+    {steps.map((b, i) => (
+      <li data-lane={b.lane} data-col={lanes.indexOf(b.lane)}>
+        <details name={name} open={i === 1}>
+          <summary>
+            <span class="track" aria-hidden="true">
+              {lanes.map((lane) => (
+                <i class:list={{ on: lane === b.lane }} />
+              ))}
+            </span>
+            <span class="who label">{s.lanes[b.lane]}</span>
+            <span class="what">{b.title}</span>
+          </summary>
+          <div class="body">
+            <p>{b.body}</p>
+            {b.packet && (
+              <pre lang="en">
+                <code set:text={b.packet} />
+              </pre>
+            )}
+          </div>
+        </details>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .relay {
+    --lane: clamp(1.5rem, 1rem + 5vw, 7rem);
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--ink-deep);
+  }
+
+  .relay[data-lanes='3'] {
+    --lanes: calc(3 * var(--lane));
+  }
+  .relay[data-lanes='4'] {
+    --lanes: calc(4 * var(--lane));
+  }
+
+  .notice {
+    padding: var(--space-xs) var(--space-s);
+    border-bottom: 1px solid var(--line-soft);
+    font-size: var(--text-caption);
+    color: var(--fg-2);
+  }
+
+  .heads {
+    display: none;
+  }
+
+  /* Lane names fit above the drawing only when the lanes are wide. */
+  @media (min-width: 72rem) {
+    .relay {
+      --lane: 7rem;
+    }
+    .heads {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: var(--lane);
+      padding: var(--space-xs) var(--space-s) 0;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    .heads span {
+      transition: color var(--dur-ui) var(--ease-out);
+    }
+    .who {
+      display: none;
+    }
+  }
+
+  /* The step's lane lights its name. */
+  .relay:has([data-lane='person'] :is(summary:hover, summary:focus-visible, [open] summary))
+    [data-head='person'],
+  .relay:has([data-lane='claude'] :is(summary:hover, summary:focus-visible, [open] summary))
+    [data-head='claude'],
+  .relay:has([data-lane='codex'] :is(summary:hover, summary:focus-visible, [open] summary))
+    [data-head='codex'],
+  .relay:has([data-lane='antigravity'] :is(summary:hover, summary:focus-visible, [open] summary))
+    [data-head='antigravity'] {
+    color: var(--fg);
+  }
+
+  summary {
+    display: grid;
+    grid-template-columns: var(--lanes) minmax(0, 1fr);
+    column-gap: var(--space-s);
+    align-items: stretch;
+    min-height: 52px;
+    padding-inline: var(--space-s);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .track {
+    grid-row: 1 / span 2;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--lane);
+  }
+
+  .track i {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  /* The lanes run on behind an open step. */
+  .track,
+  li::before {
+    background: linear-gradient(
+        90deg,
+        transparent calc(50% - 0.5px),
+        var(--line) 0 calc(50% + 0.5px),
+        transparent 0
+      )
+      0 0 / var(--lane) 100%;
+  }
+
+  li {
+    position: relative;
+  }
+
+  @media (min-width: 48rem) {
+    .track {
+      background: none;
+    }
+    li::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 var(--space-s);
+      width: var(--lanes);
+    }
+  }
+
+  .track .on::before {
+    content: '';
+    width: 0.8rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--steel);
+    background: var(--ink-deep);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  /* People are round, agents are square. */
+  [data-lane='person'] .on::before {
+    border-radius: 50%;
+  }
+
+  summary:is(:hover, :focus-visible) .on::before,
+  [open] .on::before {
+    border-color: var(--fg);
+    background: var(--fg);
+  }
+
+  .who {
+    align-self: end;
+    padding-top: 0.5rem;
+  }
+
+  .what {
+    align-self: center;
+    padding-block: 0.35rem 0.6rem;
+    font-size: var(--step-0);
+    font-weight: var(--w-medium);
+    line-height: 1.35;
+    color: var(--fg-2);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (min-width: 72rem) {
+    .what {
+      grid-row: 1 / span 2;
+      padding-block: 0.6rem;
+    }
+  }
+
+  summary:is(:hover, :focus-visible) .what,
+  [open] .what {
+    color: var(--fg);
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-xs);
+    padding: 0 var(--space-s) var(--space-s);
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 48rem) {
+    .body {
+      padding-inline-start: calc(var(--lanes) + 2 * var(--space-s));
+    }
+  }
+
+  .body p {
+    max-width: 62ch;
+  }
+
+  pre {
+    max-width: 46rem;
+    padding: var(--space-xs) var(--space-s);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+    font-family: var(--ff-mono);
+    font-size: var(--text-label);
+    line-height: 1.7;
+    color: var(--fg);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+</style>

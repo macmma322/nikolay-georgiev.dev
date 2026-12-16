@@ -1,0 +1,16 @@
+{
+  "$comment": "Project-scoped .codex/hooks.json fragment verified via `rtk -v init --codex --dry-run`. Do NOT overwrite AGENTS.md with RTK's default 'treat as complete' prose; preserve evidence-preservation policy. Replace the absolute-path placeholder with the locally reviewed executable before enabling this hook.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/replace-with-reviewed-absolute-path/rtk\" hook codex"
+          }
+        ]
+      }
+    ]
+  }
+}

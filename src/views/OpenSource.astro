@@ -3,6 +3,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Button from '@/components/ui/Button.astro';
 import CopyButton from '@/components/ui/CopyButton.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Overview from '@/components/blueprint/Overview.astro';
+import Releases from '@/components/blueprint/Releases.astro';
 import CreditList from '@/components/work/CreditList.astro';
 import blueprint from '../../blueprint/CLAUDE.md?raw';
 import mirror from '../../scripts/blueprint-mirror.json';
@@ -50,7 +52,7 @@ const companionDocs = [
   { name: 'MANAGERS.md', path: 'MANAGERS.md' },
   { name: 'MANIFEST.example.json', path: 'MANIFEST.example.json' },
   { name: 'AGENTS.example.md', path: 'AGENTS.example.md' },
-  { name: 'GEMINI.example.md', path: 'GEMINI.example.md' },
+  { name: 'capabilities.json', path: 'catalogue/capabilities.json' },
 ];
 
 // Top-level "## N. Title" headings of the blueprint, listed as its contents.
@@ -81,6 +83,7 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
 
   <section id="blueprint" class="container group" aria-labelledby="g-blueprint">
     <SectionHeader label={b.label} id="g-blueprint" title={b.title} lede={b.lede} />
+    <Overview />
 
     <div class="blueprint reveal">
       <div class="doc" aria-hidden="true" lang="en">
@@ -248,6 +251,8 @@ const groups = [...credits].sort((a, b) => rank(a.project) - rank(b.project));
     <p class="kg-link">
       {kg.link.text} <a href={href('/open-source/knowledge-graph')}>{kg.link.cta}</a>
     </p>
+
+    <Releases />
   </section>
 
   <section id="repositories" class="container group" aria-labelledby="g-repos">

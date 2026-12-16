@@ -44,9 +44,14 @@ interface Props {
   /** Where the legend's "built" and "planned" keys lead (a case study's sections by default). */
   todayHref?: string;
   nextHref?: string;
+  /** Other words for solid and dashed, when dashed does not mean planned. */
+  terms?: Partial<
+    Record<'built' | 'planned' | 'seeToday' | 'seeNext' | 'edge' | 'plannedNode', string>
+  >;
 }
 
 const { diagram: d, figure, accent, todayHref = '#today', nextHref = '#next' } = Astro.props;
+const { terms = {} } = Astro.props;
 const { l, t } = useI18n(Astro);
 const s = t(ui);
 const W = d.cols * CELL_W;
@@ -118,16 +123,16 @@ const headingId = `fig-${d.id}`;
       <li>
         <a class="lg lg-built" href={todayHref}>
           <i aria-hidden="true"></i>
-          {s.legend.built}
-          <span class="visually-hidden">{s.legend.seeToday}</span>
+          {terms.built ?? s.legend.built}
+          <span class="visually-hidden">{terms.seeToday ?? s.legend.seeToday}</span>
         </a>
       </li>
       {hasPlanned && (
         <li>
           <a class="lg lg-planned" href={nextHref}>
             <i aria-hidden="true" />
-            {s.legend.planned}
-            <span class="visually-hidden">{s.legend.seeNext}</span>
+            {terms.planned ?? s.legend.planned}
+            <span class="visually-hidden">{terms.seeNext ?? s.legend.seeNext}</span>
           </a>
         </li>
       )}
@@ -280,7 +285,9 @@ const headingId = `fig-${d.id}`;
                 <p class="li-head">
                   <span class="li-tag">{l(tagOf(n))}</span>
                   <span class="li-label">{l(n.label)}</span>
-                  {n.planned && n.tag && <span class="visually-hidden">{s.list.plannedNode}</span>}
+                  {n.planned && n.tag && (
+                    <span class="visually-hidden">{terms.plannedNode ?? s.list.plannedNode}</span>
+                  )}
                 </p>
                 {n.sub && <p class="li-sub">{l(n.sub).replace(/-\n/g, '-').replace(/\n/g, ' ')}</p>}
                 {out.length > 0 && (
@@ -295,7 +302,7 @@ const headingId = `fig-${d.id}`;
                           <a href={`#${d.id}-${o.id}`}>{o.target}</a>
                           {o.words.after && <span class="visually-hidden">{o.words.after}</span>}
                           {o.label && <span class="li-edge">{o.label}</span>}
-                          {o.planned && <span class="li-plan">{s.list.planned}</span>}
+                          {o.planned && <span class="li-plan">{terms.edge ?? s.list.planned}</span>}
                         </span>
                       </li>
                     ))}

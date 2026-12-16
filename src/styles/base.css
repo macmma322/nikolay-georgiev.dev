@@ -455,6 +455,11 @@ html:active-view-transition-type(lang)::view-transition-new(*.art) {
   transform: none;
 }
 
+/* The browser default for code is its own monospace, not the one the block asks for. */
+pre code {
+  font: inherit;
+}
+
 /* ---------- Type utilities ---------- */
 .mono,
 .label {

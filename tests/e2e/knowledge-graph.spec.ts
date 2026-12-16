@@ -142,7 +142,8 @@ for (const locale of locales) {
 
     test('is linked from the Open source page', async ({ page }) => {
       await page.goto(localize('/open-source', locale));
-      await expect(page.locator(`a[href="${localize(PAGE, locale)}"]`)).toBeVisible();
+      // Once in the guide, once in its own section.
+      await expect(page.locator(`a[href="${localize(PAGE, locale)}"]`).first()).toBeVisible();
     });
 
     test('select, impact, path, filter and Escape all work by keyboard', async ({ page }) => {

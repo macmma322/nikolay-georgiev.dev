@@ -2,15 +2,19 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Button from '@/components/ui/Button.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
+import DocsNav from '@/components/blueprint/DocsNav.astro';
+import Layers from '@/components/blueprint/Layers.astro';
 import KnowledgeGraph from '@/components/diagrams/KnowledgeGraph.astro';
 import { BLUEPRINT_REPO } from '@/data/open-source';
 import mirror from '../../scripts/blueprint-mirror.json';
 import { useI18n } from '@/i18n';
+import { blueprint } from '@/i18n/ui/blueprint';
 import { knowledgeGraph } from '@/i18n/ui/knowledgegraph';
 import { openSource } from '@/i18n/ui/opensource';
 
 const { t, href } = useI18n(Astro);
 const s = t(knowledgeGraph);
+const c = t(blueprint).continuity;
 const back = t(openSource).reader.back;
 // The published template at the exact Blueprint revision this site mirrors.
 const TEMPLATE_PR = `${BLUEPRINT_REPO}/tree/${mirror.commit}/modules/knowledge-template`;
@@ -36,6 +40,7 @@ const topics = [
       {s.lede}
     </p>
     <p class="status-note">{s.status}</p>
+    <DocsNav current="knowledge" />
   </section>
 
   <section id="parts" class="container group" aria-labelledby="kg-parts">
@@ -70,6 +75,11 @@ const topics = [
       </ol>
     </section>
   ))}
+
+  <section id="continuity" class="container group" aria-labelledby="kg-continuity">
+    <SectionHeader label={c.label} id="kg-continuity" title={c.title} lede={c.lede} />
+    <Layers />
+  </section>
 
   <section id="demo" class="container group" aria-labelledby="kg-demo">
     <SectionHeader label={s.demo.label} id="kg-demo" title={s.demo.title} lede={s.demo.lede} />

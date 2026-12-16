@@ -22,7 +22,7 @@ A session is declared interrupted only when **both** hold:
 
 The owner is the agent process (PID plus creation time) found by walking up the process ancestors. If no owner could be identified, an expired lease alone is enough. A session whose owner is alive is **never** marked interrupted, however quiet it is, so a long tool run or a wait for quota renewal is safe. Two sessions running at once on one project each stay `alive` and do not interrupt each other (verified in the acceptance run; PID reuse is covered by the test suite).
 
-Providers with no session-end hook (Codex) close by lease expiry and are recorded as `interrupted` unless `ks session-end` is run explicitly.
+Sessions without a working session-end hook (for example Codex hooks that nobody has trusted yet) close by lease expiry and are recorded as `interrupted` unless `ks session-end` is run explicitly.
 
 ## 2. Decision records
 

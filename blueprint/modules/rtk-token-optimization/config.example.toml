@@ -1,0 +1,50 @@
+# Hardened privacy-first configuration for rtk-oss v1.3.0 (Apache-2.0)
+# Always pair with environment variable: RTK_TELEMETRY_DISABLED=1
+
+[telemetry]
+enabled = false
+
+[tracking]
+enabled = true
+history_days = 30
+
+[display]
+colors = false
+emoji = false
+max_width = 120
+pro_hint = false
+
+[retriever]
+# Keep local SQLite raw-output recovery enabled so failed/warning runs can be
+# inspected with `rtk recall <hash> --full` without re-running commands.
+mode = "sqlite"
+max_entry_bytes = 10485760
+max_entries = 200
+retention_days = 14
+compression = true
+tee_on_success = false
+
+[hooks]
+# Exclude native Windows incompatible commands and mandatory raw-evidence tools
+exclude_commands = [
+  "ls",
+  "cargo audit",
+  "npm audit",
+  "prisma migrate",
+  "alembic",
+  "kubectl apply",
+  "terraform apply",
+]
+transparent_prefixes = []
+suppress_hook_warning = false
+wrap_fish_scripts = false
+
+[limits]
+grep_max_results = 200
+grep_max_per_file = 25
+status_max_files = 25
+status_max_untracked = 15
+passthrough_max_chars = 2000
+
+[awareness]
+level = "minimal"

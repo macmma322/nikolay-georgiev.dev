@@ -54,6 +54,44 @@ node .agent-managers/node_modules/skillfish/dist/index.js install --project --ye
 
 The convenience form `skillfish add owner/repository` is unpinned. Use it for discovery only, then replace the entry with a reviewed commit before committing `skillfish.json`.
 
+## Modern Web Guidance (optional web capability)
+
+[Upstream](https://github.com/GoogleChrome/modern-web-guidance) and [official setup documentation](https://developer.chrome.com/docs/modern-web-guidance/get-started). Prefer one installation route per provider; avoid duplicate skill-manager and native marketplace installations. These upstream convenience commands resolve moving versions and are not pinned restore commands. Review the resolved artifacts before activation.
+
+Claude Code:
+
+```sh
+claude plugin marketplace add GoogleChrome/modern-web-guidance
+claude plugin install modern-web-guidance@googlechrome
+```
+
+Codex:
+
+```sh
+codex plugin marketplace add GoogleChrome/modern-web-guidance
+codex plugin add modern-web-guidance@googlechrome
+```
+
+Antigravity CLI:
+
+```sh
+agy plugin install https://github.com/GoogleChrome/modern-web-guidance
+```
+
+If Windows reports access denied during the installation-directory rename, close related sessions, inspect the destination and temporary directories and check permissions. Retry as the normal user. Do not delete unrelated plugins, disable security software or elevate the agent as a default remedy. The Antigravity settings UI offers another official installation route. Record failures separately from successful installs.
+
+Gemini CLI (a separate provider surface):
+
+```sh
+gemini extensions install https://github.com/GoogleChrome/modern-web-guidance --auto-update
+```
+
+Auto-update is a convenience option, not an exact-revision restore. An alternative for supported agents is `npx skills add GoogleChrome/modern-web-guidance`; use the reviewed commit and skill selector from the Vercel Skills section for pinned restores. The standalone npm CLI requires Node.js 22 or newer.
+
+Record the actual provider-specific revision and digest, not a version inferred from another provider. Review network behavior: upstream documents collection of usage and CLI search-query information; set `DISABLE_TELEMETRY=1` before invoking the tool if opting out, and verify behavior. Do not send secrets or private source in search terms. Record license, permissions, rollback and smoke-test results in the local capability manifest. For rollback, use the provider's documented removal flow for that exact installation and verify discovery no longer lists it.
+
+For web work, use guidance on relevant browser features after admission, set an explicit project browser-support/Baseline target (default to Baseline Widely available when no project target exists), prefer supported native APIs when they reduce complexity, and test keyboard access, reduced motion and fallbacks in target browsers. Do not enable volatile or origin-trial features by default. Guidance is not proof of compatibility or a mandate to replace working code. No capability is installed by this blueprint.
+
 ## Admission boundary
 
 A manager lockfile proves package resolution. It does not approve a skill. Before activation, review the skill's exact source revision, content hash, license, dependencies, permissions, network behavior, provider compatibility and rollback path. A manager listing is inventory evidence.

@@ -1,0 +1,130 @@
+---
+/**
+ * Frame of a Blueprint page: breadcrumb, heading, links between the pages,
+ * the sections (slot) and the next page in reading order.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DocsNav from '@/components/blueprint/DocsNav.astro';
+import { docs, type DocId } from '@/data/blueprint';
+import { useI18n } from '@/i18n';
+import { blueprint } from '@/i18n/ui/blueprint';
+
+interface Props {
+  id: DocId;
+  title: string;
+  lede: string;
+}
+const { id, title, lede } = Astro.props;
+const { t, href } = useI18n(Astro);
+const s = t(blueprint);
+const pages = t(docs);
+const at = pages.findIndex((d) => d.id === id);
+const here = pages[at];
+const next = pages[at + 1];
+---
+
+<BaseLayout>
+  <section class="container intro" aria-labelledby="doc-h1">
+    <nav class="trail label" aria-label={s.nav.trail}>
+      <ol role="list">
+        <li>
+          <a href={href('/open-source')}>{s.nav.home}</a>
+        </li>
+        <li aria-current="page">{here?.label}</li>
+      </ol>
+    </nav>
+    <h1 id="doc-h1" class="title" data-vt-lang="title">
+      {title}
+    </h1>
+    <p class="lede" data-vt-lang="lede">
+      {lede}
+    </p>
+    <DocsNav current={id} />
+  </section>
+
+  <slot />
+
+  {next && (
+    <p class="container next">
+      <a href={href(next.href)}>
+        <span class="label">{s.next}</span>
+        <span class="next-title">{next.label}</span>
+        <span class="next-about">{next.about}</span>
+      </a>
+    </p>
+  )}
+</BaseLayout>
+
+<style>
+  .intro {
+    padding-top: var(--space-xl);
+  }
+
+  .trail ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .trail li + li::before {
+    content: '/';
+    margin-inline: 0.7rem;
+    color: var(--steel-dim);
+  }
+
+  .trail a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration-color: var(--line-strong);
+  }
+
+  .trail :is(a:hover, a:focus-visible, [aria-current]) {
+    color: var(--fg);
+  }
+
+  .title {
+    margin-top: var(--space-s);
+    font-size: var(--step-5);
+    font-stretch: var(--wide-3);
+    font-weight: var(--w-heavy);
+    letter-spacing: var(--track-display);
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
+  .lede {
+    margin-top: var(--space-m);
+  }
+
+  .next {
+    padding-top: var(--space-2xl);
+  }
+
+  .next a {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-block: var(--space-m);
+    border-block: 1px solid var(--line-soft);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .next a:is(:hover, :focus-visible) {
+    border-color: var(--line-strong);
+  }
+
+  .next-title {
+    font-family: var(--ff-display);
+    font-size: var(--step-3);
+    font-stretch: var(--wide-3);
+    font-weight: var(--w-bold);
+    letter-spacing: var(--track-heading);
+    line-height: 1.05;
+    color: var(--fg);
+  }
+
+  .next-about {
+    color: var(--fg-2);
+  }
+</style>

@@ -44,7 +44,7 @@ A scanner or a regular expression is evidence, not a guarantee. The module layer
 | # | Limitation |
 |---|---|
 | 1 | **Multi-device behaviour is simulated.** It was verified with independent clones and a bare remote. No physical second device was verified. |
-| 2 | **Codex has no session-end hook.** Its sessions close by lease expiry and are recorded as `interrupted` unless `ks session-end` runs. |
+| 2 | **Codex hooks need trust first.** Until you review and trust them, its sessions close by lease expiry and are recorded as `interrupted` unless `ks session-end` runs. |
 | 3 | **Gemini is unverified.** The Gemini CLI was not authenticated in the test environment, so its hooks were neither installed nor exercised. The bundled Gemini fragment uses the older explicit-wrapper form and falls back to one shared session id when none is set: always pass a unique id. |
 | 4 | **The native Graphify HTML view loads `vis-network` from a CDN** without an integrity hash. Treat it as opt-in and prefer the offline explorer. |
 | 5 | **Skill integrity covers `SKILL.md` only.** Other files in a skill directory are not pinned. |

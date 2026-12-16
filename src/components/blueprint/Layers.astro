@@ -1,0 +1,90 @@
+---
+/**
+ * The layers of project memory, permanent to temporary, with made-up content.
+ * The bars narrow with the layer: each holds less than the one above it.
+ */
+import { useI18n } from '@/i18n';
+import { blueprint } from '@/i18n/ui/blueprint';
+
+const { t, href } = useI18n(Astro);
+const s = t(blueprint).continuity;
+---
+
+<ol role="list" class="layers reveal stagger">
+  {s.layers.map((layer, i) => (
+    <li class={`layer l${i}`}>
+      <h3>{layer.name}</h3>
+      <p>{layer.keeps}</p>
+      <code lang="en">{layer.sample}</code>
+    </li>
+  ))}
+</ol>
+<a class="text-link more" href={href('/open-source/coordination#continue')}>{s.more}</a>
+
+<style>
+  .layers {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .layer {
+    display: grid;
+    gap: var(--space-3xs) var(--space-m);
+    padding: var(--space-s);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .layer:hover {
+    border-color: var(--fg-2);
+  }
+
+  @media (min-width: 60rem) {
+    .layer {
+      grid-template-columns: 14rem minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+    .l1 {
+      margin-inline: 2.5%;
+    }
+    .l2 {
+      margin-inline: 5%;
+    }
+    .l3 {
+      margin-inline: 7.5%;
+    }
+    .l4 {
+      margin-inline: 10%;
+    }
+  }
+
+  .l4 {
+    border-color: var(--fg-2);
+  }
+
+  h3 {
+    font-size: var(--step-0);
+    font-stretch: var(--wide-1);
+    font-weight: var(--w-semibold);
+  }
+
+  p {
+    color: var(--fg-2);
+  }
+
+  code {
+    font-family: var(--ff-mono);
+    font-size: var(--text-label);
+    color: var(--fg-3);
+    overflow-wrap: anywhere;
+  }
+
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: var(--space-s);
+  }
+</style>

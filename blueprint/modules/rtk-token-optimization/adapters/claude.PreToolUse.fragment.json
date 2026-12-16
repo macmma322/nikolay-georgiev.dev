@@ -1,0 +1,16 @@
+{
+  "$comment": "Merge into PreToolUse alongside existing hooks (do NOT overwrite existing ks hooks or permissions). Requires explicit approval for global ~/.claude/settings.json. Replace the absolute-path placeholder with the locally reviewed executable before enabling this hook.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/replace-with-reviewed-absolute-path/rtk\" hook claude"
+          }
+        ]
+      }
+    ]
+  }
+}

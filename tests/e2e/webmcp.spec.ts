@@ -4,7 +4,16 @@ import { expect, test, type Page } from '@playwright/test';
 // behind a flag or origin trial, so a stand-in document.modelContext records
 // what the page registers; the tests then call each tool as an agent would.
 
-const EXPECTED = ['search_projects', 'get_project', 'list_skills', 'search_blueprint_docs'];
+const EXPECTED = [
+  'search_projects',
+  'get_project',
+  'list_skills',
+  'search_blueprint_docs',
+  'list_public_capabilities',
+  'get_capability_details',
+  'get_setup_instructions',
+  'generate_setup_prompt',
+];
 
 async function withModelContext(page: Page, path = '/') {
   await page.addInitScript(() => {
@@ -37,7 +46,7 @@ const call = (page: Page, name: string, input: unknown) =>
     [name, input] as const,
   );
 
-test('registers only the four read-only tools, with closed input schemas', async ({ page }) => {
+test('registers only the eight read-only tools, with closed input schemas', async ({ page }) => {
   await withModelContext(page);
   const tools = await page.evaluate(() =>
     (window as unknown as { __tools: Record<string, any>[] }).__tools.map((t) => ({
@@ -80,6 +89,34 @@ test('tools return public data in the page language', async ({ page }) => {
   );
 });
 
+test('capability and setup tools answer from the public catalogue and generator', async ({
+  page,
+}) => {
+  await withModelContext(page, '/open-source/setup');
+  const list = await call(page, 'list_public_capabilities', {});
+  expect(list.ok.length).toBeGreaterThan(50);
+  const hidden = await call(page, 'list_public_capabilities', { availability: 'private' });
+  expect(hidden.ok.length).toBeGreaterThan(0);
+
+  const one = await call(page, 'get_capability_details', { id: hidden.ok[0].id });
+  // A private part is described, never offered: no source and nothing to install.
+  expect(one.ok).toMatchObject({ availability: 'private', install: 'private', url: null });
+  expect((await call(page, 'get_capability_details', { id: 'nope' })).error).toMatch(
+    /no capability/,
+  );
+
+  const input = { agent: 'codex', os: 'windows', scope: 'new' };
+  const steps = await call(page, 'get_setup_instructions', input);
+  expect(steps.ok.steps.some((s: { kind: string }) => s.kind === 'powershell')).toBe(true);
+  expect(steps.ok.steps.some((s: { kind: string }) => s.kind === 'sh')).toBe(false);
+  const prompt = await call(page, 'generate_setup_prompt', { ...input, profiles: 'backend,ai' });
+  expect(prompt.ok.prompt).toContain(prompt.ok.source.commit);
+  expect(prompt.ok.selection.profiles).toEqual(['backend', 'ai']);
+  expect((await call(page, 'generate_setup_prompt', { ...input, profiles: 'nope' })).error).toMatch(
+    /unknown profile/,
+  );
+});
+
 test('untrusted arguments are rejected before any work', async ({ page }) => {
   await withModelContext(page);
   const fetched: string[] = [];
@@ -93,6 +130,9 @@ test('untrusted arguments are rejected before any work', async ({ page }) => {
     ['list_skills', { status: 'missing' }, /one of verified/],
     ['search_blueprint_docs', { query: 'a', extra: 1 }, /unknown argument: extra/],
     ['search_blueprint_docs', 'not an object', /must be an object/],
+    ['get_capability_details', { id: '../x' }, /invalid format/],
+    ['get_setup_instructions', { agent: 'claude', os: 'macos' }, /missing argument: scope/],
+    ['generate_setup_prompt', { agent: 'cursor', os: 'macos', scope: 'new' }, /one of claude/],
     ['search_projects', { toString: 'x' }, /unknown argument: toString/],
     ['search_projects', { constructor: 'x' }, /unknown argument: constructor/],
   ];

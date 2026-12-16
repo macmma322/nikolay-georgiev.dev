@@ -7,7 +7,7 @@
       "source": "https://example.invalid/upstream",
       "exact_revision": "REVIEWED_COMMIT_OR_VERSION",
       "scope": "project",
-      "providers": ["claude", "codex", "gemini"],
+      "providers": ["claude", "codex", "antigravity"],
       "status": "candidate",
       "digest": "SHA256_AFTER_REVIEW",
       "license": "VERIFY_UPSTREAM_LICENSE",

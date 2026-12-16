@@ -136,6 +136,8 @@ for (const file of files) {
   for (const m of text.matchAll(/[\w.+-]+@[\w-]+\.[\w.-]+/g)) {
     const email = m[0].replace(/\.$/, '');
     if (/\.(png|webp|svg|jpg|woff2|js|css)$/.test(email)) continue;
+    // A pinned package (skills@1.9.1): no top-level domain is a number.
+    if (/@[\d.]+$/.test(email)) continue;
     if (!ALLOWED_EMAILS.has(email)) fail(file, `unexpected email address "${email}"`);
   }
   if (ext === '.html') htmlPages.push([file, text]);

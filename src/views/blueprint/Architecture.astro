@@ -1,0 +1,202 @@
+---
+import ArchitectureDiagram from '@/components/diagrams/ArchitectureDiagram.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import DocsPage from '@/components/blueprint/DocsPage.astro';
+import { parts } from '@/data/blueprint';
+import { diagrams } from '@/data/diagrams';
+import { useI18n } from '@/i18n';
+import { blueprint } from '@/i18n/ui/blueprint';
+
+const { t } = useI18n(Astro);
+const s = t(blueprint);
+const a = s.architecture;
+const diagram = diagrams['blueprint-system']!;
+const all = t(parts);
+const groups = [
+  { id: 'public', title: a.parts.public, items: all.filter((p) => p.access !== 'private') },
+  { id: 'private', title: a.parts.private, items: all.filter((p) => p.access === 'private') },
+];
+// "agents" is one part and three boxes in the drawing.
+const boxes = (id: string) => (id === 'agents' ? 'claude codex antigravity' : id);
+---
+
+<DocsPage id="architecture" title={a.title} lede={a.lede}>
+  <section id="map" class="container map">
+    <ArchitectureDiagram
+      diagram={diagram}
+      todayHref="#parts-public"
+      nextHref="#parts-private"
+      terms={{
+        built: a.legend.public,
+        planned: a.legend.private,
+        seeToday: a.legend.toPublic,
+        seeNext: a.legend.toPrivate,
+        edge: a.legend.private,
+        plannedNode: a.legend.privateNode,
+      }}
+    />
+  </section>
+
+  <section id="parts" class="container group" aria-labelledby="g-parts">
+    <SectionHeader label={a.parts.label} id="g-parts" title={a.parts.title} />
+    <div class="columns">
+      {groups.map((g) => (
+        <div id={`parts-${g.id}`} class="column">
+          <h3 class="label">{g.title}</h3>
+          {g.items.map((p) => (
+            <details class={`part is-${p.access}`} data-lights={boxes(p.id)}>
+              <summary>
+                <span class="part-name">{p.name}</span>
+                <span class="part-tag label">{s.access[p.access]}</span>
+                <span class="part-what">{p.what}</span>
+              </summary>
+              <p class="part-more">{p.more}</p>
+            </details>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="authority" class="container group" aria-labelledby="g-who">
+    <SectionHeader label={a.who.label} id="g-who" title={a.who.title} />
+    <dl class="who reveal stagger">
+      {a.who.rows.map((row) => (
+        <div>
+          <dt>{row.who}</dt>
+          <dd>{row.may}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</DocsPage>
+
+<script>
+  // A box in the drawing opens its part below. The parts are the accessible
+  // way in; this is a shortcut for a pointer.
+  document.querySelector('#map svg')?.addEventListener('click', (event) => {
+    const id = (event.target as Element).closest('[data-n]')?.getAttribute('data-n');
+    const part = id && document.querySelector<HTMLDetailsElement>(`[data-lights~="${id}"]`);
+    if (!part) return;
+    part.open = true;
+    part.scrollIntoView({ block: 'center' });
+    part.querySelector('summary')?.focus({ preventScroll: true });
+  });
+</script>
+
+<style>
+  .map {
+    padding-top: var(--space-l);
+  }
+
+  .map :global(svg [data-n]:not([data-n='person'], [data-n='projects'])) {
+    cursor: pointer;
+  }
+
+  .group {
+    padding-top: var(--space-2xl);
+  }
+
+  .columns {
+    display: grid;
+    gap: var(--space-l) var(--space-xl);
+  }
+
+  @media (min-width: 64rem) {
+    .columns {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+    }
+  }
+
+  .column > .label {
+    padding-bottom: var(--space-2xs);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .part {
+    border-bottom: 1px solid var(--line-soft);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .is-private {
+    border-bottom-style: dashed;
+  }
+
+  .part:is(:hover, :focus-within) {
+    border-bottom-color: var(--line-strong);
+  }
+
+  .part summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3xs) var(--space-s);
+    align-items: baseline;
+    padding-block: var(--space-s);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .part summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .part-name {
+    font-size: var(--step-1);
+    font-stretch: var(--wide-1);
+    font-weight: var(--w-semibold);
+    line-height: 1.25;
+    color: var(--fg);
+  }
+
+  .part-what {
+    grid-column: 1;
+    color: var(--fg-2);
+  }
+
+  .part summary::after {
+    content: '+';
+    grid-area: 2 / 2;
+    justify-self: end;
+    font-family: var(--ff-mono);
+    color: var(--fg-3);
+  }
+
+  .part[open] summary::after {
+    content: '−';
+  }
+
+  .part-more {
+    max-width: 62ch;
+    padding-bottom: var(--space-m);
+    color: var(--fg-3);
+    font-size: var(--text-caption);
+    line-height: 1.65;
+  }
+
+  .who {
+    max-width: 68rem;
+  }
+
+  .who > div {
+    display: grid;
+    gap: var(--space-3xs) var(--space-l);
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  @media (min-width: 48rem) {
+    .who > div {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+
+  .who dt {
+    font-weight: var(--w-semibold);
+    color: var(--fg);
+  }
+
+  .who dd {
+    color: var(--fg-2);
+  }
+</style>

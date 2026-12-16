@@ -107,7 +107,7 @@ systemctl --user daemon-reload && systemctl --user enable --now ks-sync.timer
 Back up the provider settings first and merge next to existing hooks.
 
 - **Claude Code**: run `ks hook --provider claude --event SessionStart|Stop|SessionEnd` with a timeout of 30 seconds, as in [`../adapters/claude-hooks.example.json`](../adapters/claude-hooks.example.json). It reads Claude's own session id and working directory from the payload.
-- **Codex CLI** has no session start or end hook. Chain its `notify` setting so the existing notify command runs first, then `ks hook --provider codex --event turn-ended`. Sessions then close by lease expiry. See [`../adapters/codex-wrapper.md`](../adapters/codex-wrapper.md) for the explicit-wrapper alternative.
+- **Codex CLI** has `SessionStart`, `Stop` and `SessionEnd` hooks, which run only after you review and trust them ([Codex hooks](https://learn.chatgpt.com/codex/hooks)). `SessionEnd` gets three seconds at most, so keep it to one short local write. Where the hooks are not trusted, for example in a fresh `codex exec` setup, sessions close by lease expiry. See [`../adapters/codex-wrapper.md`](../adapters/codex-wrapper.md) for the explicit-wrapper alternative.
 - **Gemini CLI**: unverified. See [`../adapters/gemini-hooks.example.json`](../adapters/gemini-hooks.example.json) and the limitations list.
 
 ## Rollback

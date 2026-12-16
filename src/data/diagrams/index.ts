@@ -1,4 +1,5 @@
 import { diagramProblems, type Diagram } from '@/lib/diagram';
+import { blueprintSystem } from './blueprint';
 import { caeloraWorld } from './caelora';
 import { jarvisRequestPath, jarvisTopology } from './jarvis';
 import { kobaitSystem } from './kobait';
@@ -24,6 +25,7 @@ const all = [
   setupHardware,
   setupConnections,
   setupFuture,
+  blueprintSystem,
 ];
 
 // SVG text does not wrap: text that would overflow, in any language, fails the build.

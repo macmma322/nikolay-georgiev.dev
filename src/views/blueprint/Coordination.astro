@@ -1,0 +1,127 @@
+---
+import Button from '@/components/ui/Button.astro';
+import CopyButton from '@/components/ui/CopyButton.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import DocsPage from '@/components/blueprint/DocsPage.astro';
+import Relay from '@/components/blueprint/Relay.astro';
+import mirror from '../../../scripts/blueprint-mirror.json';
+import { delegation, evidence, recovery } from '@/data/blueprint';
+import { BLUEPRINT_REPO } from '@/data/open-source';
+import { useI18n } from '@/i18n';
+import { blueprint } from '@/i18n/ui/blueprint';
+
+const { t } = useI18n(Astro);
+const s = t(blueprint).coordination;
+const worktree = `git worktree add ../my-project-task -b task/short-name
+git worktree list
+git worktree remove ../my-project-task`;
+---
+
+<DocsPage id="coordination" title={s.title} lede={s.lede}>
+  <section id="delegate" class="container group" aria-labelledby="g-delegate">
+    <SectionHeader label={s.delegate.label} id="g-delegate" title={s.delegate.title} />
+    <Relay name="delegation" beats={delegation} />
+  </section>
+
+  <section id="continue" class="container group" aria-labelledby="g-recover">
+    <SectionHeader label={s.recover.label} id="g-recover" title={s.recover.title} />
+    <Relay name="recovery" beats={recovery} />
+  </section>
+
+  <section id="evidence" class="container group" aria-labelledby="g-proof">
+    <SectionHeader label={s.proof.label} id="g-proof" title={s.proof.title} />
+    <div class="proof">
+      {t(evidence).map((group) => (
+        <div class={`is-${group.id}`}>
+          <h3>{group.title}</h3>
+          <ul role="list">
+            {group.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="try" class="container group" aria-labelledby="g-diy">
+    <SectionHeader label={s.diy.label} id="g-diy" title={s.diy.title} lede={s.diy.body} />
+    <div class="diy">
+      <pre lang="en"><code>{worktree}</code></pre>
+      <div class="actions">
+        <CopyButton value={worktree} label={s.diy.copy} />
+        <Button
+          href={`${BLUEPRINT_REPO}/blob/${mirror.commit}/WORKFLOWS.md#hand-over-unfinished-work`}
+          variant="secondary"
+          icon="external"
+          external
+        >
+          {s.diy.template}
+        </Button>
+      </div>
+    </div>
+  </section>
+</DocsPage>
+
+<style>
+  .group {
+    padding-top: var(--space-2xl);
+  }
+
+  .proof {
+    display: grid;
+    gap: var(--space-l) var(--space-xl);
+  }
+
+  @media (min-width: 60rem) {
+    .proof {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .proof h3 {
+    padding-bottom: var(--space-2xs);
+    border-bottom: 1px solid var(--fg-2);
+    font-size: var(--step-1);
+    font-stretch: var(--wide-2);
+    font-weight: var(--w-semibold);
+  }
+
+  .proof .is-simulated h3 {
+    border-bottom: 1px dashed var(--line-strong);
+  }
+
+  .proof .is-limit h3 {
+    border-bottom-color: var(--line);
+  }
+
+  .proof li {
+    padding-block: var(--space-xs);
+    border-bottom: 1px solid var(--line-soft);
+    color: var(--fg-2);
+  }
+
+  .diy {
+    display: grid;
+    gap: var(--space-s);
+    max-width: 52rem;
+  }
+
+  .diy pre {
+    padding: var(--space-s);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-s);
+    background: var(--ink-deep);
+    font-family: var(--ff-mono);
+    font-size: var(--text-label);
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+</style>

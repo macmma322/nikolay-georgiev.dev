@@ -6,8 +6,10 @@ interface Props {
   value: string;
   /** Accessible name; must say what is copied ("Copy email address"). */
   label: string;
+  /** Visible text, where "Copy" alone does not say enough. */
+  text?: string;
 }
-const { value, label } = Astro.props;
+const { value, label, text } = Astro.props;
 // The script is bundled once for both languages: its messages ride on data-*.
 const s = useI18n(Astro).t(contact.copy);
 ---
@@ -40,7 +42,7 @@ const s = useI18n(Astro).t(contact.copy);
     </span>
     {/* Every label shares one grid cell, so the width never jumps. */}
     <span class="stack words" aria-hidden="true">
-      <span class="idle">{s.idle}</span>
+      <span class="idle">{text ?? s.idle}</span>
       <span class="done">{s.done}</span>
       <span class="failed">{s.failed}</span>
     </span>
