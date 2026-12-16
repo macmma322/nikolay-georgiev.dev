@@ -61,6 +61,18 @@ test('the prompt asks first and never loosens a permission', async ({ page }) =>
   }
 });
 
+test('choices survive a visit to the personal default', async ({ page }) => {
+  await page.goto(SETUP);
+  const prompt = page.locator('[data-setup-prompt]');
+  await page.locator('input[name="level"][value="standard"]').check();
+  await page.locator('input[name="profiles"][value="game"]').check();
+  const before = await prompt.textContent();
+  await page.locator('input[name="scope"][value="personal"]').check();
+  await expect(prompt).not.toHaveText(before!);
+  await page.locator('input[name="scope"][value="new"]').check();
+  expect(await prompt.textContent()).toBe(before);
+});
+
 test('without JavaScript the setup page is complete', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL! });
   const page = await context.newPage();

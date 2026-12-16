@@ -238,11 +238,11 @@ const guide = `${BLUEPRINT_REPO}/blob/${mirror.commit}/${locale === 'bg' ? 'SETU
     const update = () => {
       // Profiles and levels do not apply to a personal default (the note says so).
       const personal = new FormData(form).get('scope') === 'personal';
-      const chosen = read();
       for (const set of form.querySelectorAll<HTMLFieldSetElement>('.q-level, .q-profiles'))
         set.disabled = personal;
 
-      const setup = buildSetup(chosen, source);
+      // Read after that: FormData leaves out the fields of a disabled fieldset.
+      const setup = buildSetup(read(), source);
       markdown = setup.markdown;
       out.firstElementChild!.textContent = setup.prompt;
       out.lang = setup.selection.lang;

@@ -123,6 +123,10 @@ for (const os of windows ? ['linux', 'windows'] : ['linux']) {
           for (const f of added) assert.ok(existsSync(path(f)), `${agent}/${scope}: ${f} missing`);
           const target = path(added[0]);
           assert.equal(readFileSync(target, 'utf8'), rules, `${agent}/${scope}: wrong content`);
+          if (agent === 'all' && scope === 'new') {
+            const pointer = readFileSync(join(project, 'CLAUDE.md'), 'utf8');
+            assert.match(pointer, /^@AGENTS\.md\r?\n$/, 'the import needs a real line end');
+          }
           // A second run must keep what is there.
           writeFileSync(target, 'mine');
           apply();
