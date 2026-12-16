@@ -4,6 +4,8 @@ import Button from '@/components/ui/Button.astro';
 import CopyButton from '@/components/ui/CopyButton.astro';
 import { Content, getHeadings } from '../../blueprint/CLAUDE.md';
 import raw from '../../blueprint/CLAUDE.md?raw';
+import * as guideEn from '@/content/blueprint-guides/v2.en.md';
+import * as guideBg from '@/content/blueprint-guides/v2.bg.md';
 import mirror from '../../scripts/blueprint-mirror.json';
 import { BLUEPRINT_REPO } from '@/data/open-source';
 import { useI18n } from '@/i18n';
@@ -11,8 +13,15 @@ import { openSource } from '@/i18n/ui/opensource';
 
 const { locale, t, href } = useI18n(Astro);
 const u = t(openSource);
+interface Props {
+  guide?: boolean;
+}
+
+const { guide = false } = Astro.props;
 const shortSha = mirror.commit.slice(0, 7);
-const headings = getHeadings().filter((h) => h.depth === 2);
+const guidePage = locale === 'bg' ? guideBg : guideEn;
+const Document = guide ? guidePage.Content : Content;
+const headings = (guide ? guidePage.getHeadings() : getHeadings()).filter((h) => h.depth === 2);
 const companionDocs = [
   { name: 'PROFILES.md', path: 'PROFILES.md' },
   { name: 'WORKFLOWS.md', path: 'WORKFLOWS.md' },
@@ -38,34 +47,62 @@ const companionDocs = [
         <span aria-hidden="true">←</span>
         {u.reader.back}
       </a>
-      <p class="mirror-meta label">
-        <span>{u.reader.mirrorLabel}:</span>
-        <a href={`${BLUEPRINT_REPO}/tree/${mirror.commit}`} rel="noopener">
-          <code>{shortSha}</code>
+      {guide ? (
+        <a class="mirror-meta label" href={`${BLUEPRINT_REPO}/tree/v2.0.0`}>
+          {u.guide.tag}
         </a>
-        <span>·</span>
-        <a href="/open-source/LICENSE.txt">MIT</a>
-      </p>
+      ) : (
+        <p class="mirror-meta label">
+          <span>{u.reader.mirrorLabel}:</span>
+          <a href={`${BLUEPRINT_REPO}/tree/${mirror.commit}`} rel="noopener">
+            <code>{shortSha}</code>
+          </a>
+          <span>·</span>
+          <a href="/open-source/LICENSE.txt">MIT</a>
+        </p>
+      )}
     </nav>
-    {u.reader.englishOnly && (
+    {guide && (
+      <>
+        <h1 class="guide-title" data-vt-lang="title">
+          {u.guide.title}
+        </h1>
+        <p class="note" data-vt-lang="lede">
+          {u.guide.lede}
+        </p>
+      </>
+    )}
+    {!guide && u.reader.englishOnly && (
       <p class="note" data-vt-lang="lede">
         {u.reader.englishOnly}
       </p>
     )}
     <div class="actions">
-      <Button href="/open-source/CLAUDE.md" icon="down" download="CLAUDE.md">
-        {u.blueprint.download}
-      </Button>
-      <CopyButton value={raw} label={u.blueprint.copyLabel} />
-      <Button href={BLUEPRINT_REPO} variant="ghost" icon="external" external>
-        {u.blueprint.source}
-      </Button>
+      {guide ? (
+        <Button href={href('/open-source/blueprint')}>{u.blueprint.read}</Button>
+      ) : (
+        <>
+          <Button href={href('/open-source/blueprint-v2')}>{u.guide.read}</Button>
+          <Button
+            href="/open-source/CLAUDE.md"
+            icon="down"
+            download="CLAUDE.md"
+            variant="secondary"
+          >
+            {u.blueprint.download}
+          </Button>
+          <CopyButton value={raw} label={u.blueprint.copyLabel} />
+          <Button href={BLUEPRINT_REPO} variant="ghost" icon="external" external>
+            {u.blueprint.source}
+          </Button>
+        </>
+      )}
     </div>
 
     <div class="reader-meta">
       <nav class="doc-nav" aria-label={u.reader.tocLabel}>
         <p class="label">{u.reader.tocLabel}</p>
-        <ol role="list" class="toc-list" lang="en">
+        <ol role="list" class="toc-list" lang={guide ? locale : 'en'}>
           {headings.map((h) => (
             <li>
               <a href={`#${h.slug}`}>{h.text}</a>
@@ -74,23 +111,24 @@ const companionDocs = [
         </ol>
       </nav>
 
-      <nav class="companion-nav" aria-label={u.reader.companionLabel}>
-        <p class="label">{u.reader.companionLabel}</p>
-        <ul role="list" class="companion-list">
-          {companionDocs.map((doc) => (
-            <li>
-              <a href={`${BLUEPRINT_REPO}/blob/${mirror.commit}/${doc.path}`} rel="noopener">
-                {doc.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {!guide && (
+        <nav class="companion-nav" aria-label={u.reader.companionLabel}>
+          <p class="label">{u.reader.companionLabel}</p>
+          <ul role="list" class="companion-list">
+            {companionDocs.map((doc) => (
+              <li>
+                <a href={`${BLUEPRINT_REPO}/blob/${mirror.commit}/${doc.path}`} rel="noopener">
+                  {doc.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </div>
 
-    {/* The document is English in both locales; its own H1 is the page's H1. */}
-    <article class="doc" lang="en">
-      <Content />
+    <article class="doc" lang={guide ? locale : 'en'}>
+      <Document />
     </article>
   </div>
 </BaseLayout>
@@ -148,6 +186,11 @@ const companionDocs = [
     max-width: 60ch;
   }
 
+  .actions > :global(.btn) {
+    max-width: 100%;
+    white-space: normal;
+  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -169,7 +212,7 @@ const companionDocs = [
   .toc-list {
     margin-top: var(--space-xs);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     gap: 0.2rem var(--space-m);
   }
 
@@ -229,6 +272,11 @@ const companionDocs = [
     line-height: 1.65;
   }
 
+  .guide-title {
+    margin-top: var(--space-m);
+  }
+
+  .guide-title,
   .doc :global(h1) {
     font-size: var(--step-4);
     font-stretch: var(--wide-3);

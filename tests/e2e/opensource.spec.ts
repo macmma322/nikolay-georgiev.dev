@@ -56,6 +56,27 @@ for (const locale of locales) {
       ).toBeVisible();
     });
 
+    test('discovers the V2 guide in its own locale', async ({ page }) => {
+      const guide = localize('/open-source/blueprint-v2', locale);
+      await page.goto(localize('/open-source', locale));
+      const link = page.locator(`#blueprint a[href="${guide}"]`);
+      await expect(link).toBeVisible();
+      await link.click();
+      await expect(page).toHaveURL(new RegExp(`${guide}$`));
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Engineering Blueprint V2');
+      await expect(page.locator('article')).toContainText(/98[,\s]689/);
+      await expect(page.locator('article')).toContainText(/31[,\s]678/);
+      await expect(page.locator('article a[href*="/tree/v2.0.0"]').first()).toBeVisible();
+      await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute(
+        'href',
+        `https://nikolay-georgiev.dev${guide}`,
+      );
+      await expect(page.locator('.toc-list a').first()).toHaveAttribute('href', /^#.+/);
+
+      await page.goto(localize('/open-source/blueprint', locale));
+      await expect(page.locator(`main a[href="${guide}"]`)).toBeVisible();
+    });
+
     test('credits link to their upstream projects', async ({ page }) => {
       await page.goto(localize('/open-source', locale));
       const links = page.locator('#credits .credits a[href^="https://"]');

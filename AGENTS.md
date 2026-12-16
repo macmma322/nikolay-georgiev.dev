@@ -8,6 +8,12 @@ Canonical, provider-neutral engineering policy for `macmma322/nikolay-georgiev.d
 This repository adopts the MIT Engineering Blueprint (`https://github.com/macmma322/engineering-blueprint`),
 pinned in `scripts/blueprint-mirror.json` and mirrored verbatim in `blueprint/`.
 
+Use the [Engineering Blueprint v2.0.0 guide](https://github.com/macmma322/engineering-blueprint/tree/v2.0.0)
+for project knowledge and capability selection. The portfolio profile starts with bounded local
+retrieval for the exact checkout, then uses Astro, accessibility, browser and SEO checks for the
+affected routes. Keep generated graphs outside this repository. Select Sculta and Blender only
+for scoped asset work with provenance and the project's existing creative-tool approval rules.
+
 When rules overlap, stronger repository-specific sources take precedence in this order:
 
 1. Host/platform controls and explicit current owner authorization.
