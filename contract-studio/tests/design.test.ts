@@ -13,11 +13,13 @@ const portfolioTokens = file('../../src/styles/tokens.css');
 
 const defined = (css: string) => new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]!));
 
+const normalizeEol = (s: string) => s.replace(/\r\n/g, '\n');
+
 test("tokens.css is the portfolio's own file, byte for byte", (t) => {
   if (!existsSync(portfolioTokens)) return t.skip('portfolio sources not beside the studio');
   assert.equal(
-    studioTokens,
-    readFileSync(portfolioTokens, 'utf8'),
+    normalizeEol(studioTokens),
+    normalizeEol(readFileSync(portfolioTokens, 'utf8')),
     'Run `npm run sync:tokens` after changing src/styles/tokens.css',
   );
 });
@@ -54,7 +56,7 @@ test('every variable the stylesheet reads exists', () => {
 });
 
 test('transitions use only the portfolio durations and curves', () => {
-  const reduced = /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}\n/;
+  const reduced = /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\r?\n\}\r?\n/;
   assert.match(studioCss, reduced, 'reduced-motion block present');
   const css = studioCss.replace(reduced, '');
   const transitions = [...css.matchAll(/transition(?:-[\w-]+)?\s*:([^;]*);/g)].map((m) => m[1]);
