@@ -3,76 +3,81 @@
 [Български](SETUP.bg.md)
 
 This guide shows how to put the engineering blueprint (`CLAUDE.md`) to work
-with Claude Code: in a new project, in a repository that already has
-instructions, or as your personal default for every project.
+with Claude Code, OpenAI Codex or Google Antigravity: in a new project, in a
+repository that already has instructions, or as your personal default.
+
+Prefer to let your agent do it? The
+[setup page](https://nikolay-georgiev.dev/open-source/setup) builds one prompt
+from your agent, system, project and scope.
 
 ## What you get
 
 `CLAUDE.md` is a plain Markdown file of working rules for an AI coding agent:
 engineering principles, an evidence hierarchy, a workflow scaled to risk, Git,
-testing, security and documentation rules. Claude Code reads it at the start
-of every session as context. It is guidance, not enforced configuration: it
-does not install anything, grant model access, change permissions or
-configure other tools.
+testing, security and documentation rules. Your agent reads it as context. It
+is guidance, not enforced configuration: it does not install anything, grant
+model access, change permissions or configure other tools.
 
-## Who it is for
+## Choose how much to adopt
 
-Developers who already use Claude Code, or a similar agent that reads
-Markdown instructions, and want a tested starting point instead of an empty
-file. It suits any language or stack; the stack-specific parts are
-placeholders you fill in.
+| Level        | What you add                                                                                                            | Choose it when                                      |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| **Core**     | The rules file and the entry file your agent reads                                                                       | You want better defaults today                      |
+| **Standard** | Core, plus the [profiles](PROFILES.md), [workflows](WORKFLOWS.md) and a [capability manifest](MANIFEST.example.json)     | Several people or agents work in the repository     |
+| **Advanced** | Standard, plus the [knowledge template](modules/knowledge-template/README.md) and tools you review one at a time        | Work spans many sessions and decisions get lost     |
+
+There is no "full runtime" level. The maintainer's own mailbox, supervisor and
+dashboard are private and are not part of this repository.
 
 ## Prerequisites
 
-- **Claude Code**, installed and signed in. It needs a Pro, Max, Team,
-  Enterprise or Console account (or a supported cloud provider); the free
-  claude.ai plan does not include it. Install it with the official command
-  for your system, then check it:
+**Git**, and one supported agent, installed and signed in. Use the official
+command for your system. These commands download and run the vendor's own
+installer, so open the linked page first if you want another method.
 
-  ```bash
-  # macOS, Linux, WSL
-  curl -fsSL https://claude.ai/install.sh | bash
-  claude --version
-  ```
+| Agent              | macOS, Linux, WSL                                                   | Windows PowerShell                                                                        | Check              | Official guide                                                 |
+| ------------------ | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------- |
+| Claude Code        | `curl -fsSL https://claude.ai/install.sh \| bash`                   | `irm https://claude.ai/install.ps1 \| iex`                                                | `claude --version` | [Setup](https://code.claude.com/docs/en/setup)                 |
+| OpenAI Codex       | `curl -fsSL https://chatgpt.com/codex/install.sh \| sh`             | `powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 \| iex"` | `codex --version`  | [Codex CLI](https://learn.chatgpt.com/docs/codex/cli)          |
+| Google Antigravity | `curl -fsSL https://antigravity.google/cli/install.sh \| bash`      | `irm https://antigravity.google/cli/install.ps1 \| iex`                                   | `agy --version`    | [Antigravity](https://antigravity.google/docs/install?tab=cli) |
 
-  ```powershell
-  # Windows PowerShell
-  irm https://claude.ai/install.ps1 | iex
-  claude --version
-  ```
+Sign in through the agent itself: start `claude` or `codex` and follow the
+prompt, or run `agy login`. Never paste a credential into a project file or
+into a prompt. Claude Code needs a paid plan, a Console account or a supported
+cloud provider.
 
-  Other methods (Homebrew, WinGet, apt/dnf/apk, npm) are in the
-  [official setup guide](https://code.claude.com/docs/en/setup).
+On Windows, [Git for Windows](https://git-scm.com/downloads/win) also gives
+Claude Code its Bash tool; without it, Claude Code uses PowerShell.
 
-- **Git**, if you want to clone the repository or keep your copy up to date.
-  On Windows, [Git for Windows](https://git-scm.com/downloads/win) also gives
-  Claude Code its Bash tool; without it, Claude Code uses PowerShell.
+## Where each agent looks for instructions
 
-## Where Claude Code looks for instructions
+| Agent       | Project                                                                          | Personal default                                   | Notes                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Claude Code | `./CLAUDE.md` or `./.claude/CLAUDE.md`; notes only for you in `./CLAUDE.local.md` | `~/.claude/CLAUDE.md`                              | Pulls in another file with an `@path` line. Reads `AGENTS.md` by itself only when there is no `CLAUDE.md`. |
+| Codex       | `AGENTS.md` in each folder from the repository root down to where you start       | `~/.codex/AGENTS.md`                               | No documented import syntax. The default limit for all files together is 32 KiB.                           |
+| Antigravity | `AGENTS.md` or `GEMINI.md` from the workspace up to the repository root           | `~/.gemini/AGENTS.md`                              | Also reads `.agents/rules/*.md`. Each needs a `trigger` in its frontmatter, or it is dropped silently.     |
 
-| Scope                   | File                                         | Shared with           | Use it for                         |
-| ----------------------- | -------------------------------------------- | --------------------- | ---------------------------------- |
-| Project                 | `./CLAUDE.md` or `./.claude/CLAUDE.md`       | Everyone, through Git | Rules for this repository          |
-| Personal, one project   | `./CLAUDE.local.md` (add it to `.gitignore`) | Only you              | Your own notes for this repository |
-| Personal, every project | `~/.claude/CLAUDE.md`                        | Only you              | Your defaults everywhere           |
+Sources: [Claude Code memory](https://code.claude.com/docs/en/memory),
+[Codex AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md),
+[Antigravity rules](https://antigravity.google/docs/rules). Checked on
+2026-12-16. Gemini CLI is an older, separate product with its own settings; see
+[GEMINI.example.md](GEMINI.example.md).
 
-Files are added together, not replaced: Claude Code loads `CLAUDE.md` files
-from the folder you start it in and every folder above it, plus your
-personal file. Instructions closer to the project are read last. A
-`CLAUDE.md` can pull in another file with an `@path` line; the path is
-relative to the file that contains the import.
+## 1. Get the files
 
-Source: [How Claude remembers your project](https://code.claude.com/docs/en/memory).
-
-## 1. Get the file
-
-**Clone the repository** (easiest to update later):
+Clone the repository **next to** your project, not inside it, and choose an
+exact revision. `v2.0.0` is the latest tagged release; a full commit hash works
+in the same place.
 
 ```bash
 git clone https://github.com/macmma322/engineering-blueprint.git
+git -C engineering-blueprint checkout v2.0.0
 ```
 
-**Or download only `CLAUDE.md`:**
+Read `CLAUDE.md` before you use it. It will steer your agent in every session.
+
+**Only need the one file?** Download it, or use the **Download CLAUDE.md**
+button on <https://nikolay-georgiev.dev/open-source>:
 
 ```bash
 # macOS, Linux, WSL
@@ -84,12 +89,11 @@ curl -fsSL https://raw.githubusercontent.com/macmma322/engineering-blueprint/mai
 Invoke-WebRequest https://raw.githubusercontent.com/macmma322/engineering-blueprint/main/CLAUDE.md -OutFile engineering-blueprint.md
 ```
 
-You can also use the **Download CLAUDE.md** button on
-<https://nikolay-georgiev.dev/open-source>.
-
 ## 2. Use it in a new project
 
 Run these from the project root. They never overwrite an existing file.
+
+**Claude Code only:**
 
 ```bash
 # macOS, Linux, WSL
@@ -109,15 +113,36 @@ if (Test-Path CLAUDE.md) {
 }
 ```
 
-Then open `CLAUDE.md` and fill in **section 0**: replace every
-`<PLACEHOLDER>` with your project name, stack, integration branch and the
-exact commands for running, testing and building. Delete the sections that do
-not apply. Commit the file so the whole team gets the same rules.
+**Codex, Antigravity or several agents:** put the same rules in `AGENTS.md`,
+which Codex and Antigravity read directly, and let `CLAUDE.md` import it. One
+file holds the rules, so the agents cannot drift apart. These commands use the
+clone from step 1.
+
+```bash
+# macOS, Linux, WSL
+[ -e AGENTS.md ] || cp ../engineering-blueprint/CLAUDE.md AGENTS.md
+[ -e CLAUDE.md ] || printf '@AGENTS.md\n' > CLAUDE.md
+```
+
+```powershell
+# Windows PowerShell
+if (-not (Test-Path AGENTS.md)) { Copy-Item ../engineering-blueprint/CLAUDE.md AGENTS.md }
+if (-not (Test-Path CLAUDE.md)) { Set-Content CLAUDE.md '@AGENTS.md' -Encoding ascii }
+```
+
+Skip the `CLAUDE.md` line if nobody uses Claude Code.
+
+Then fill in **section 0**: replace every `<PLACEHOLDER>` with your project
+name, stack, integration branch and the exact commands for running, testing
+and building. Delete the sections that do not apply. Commit the files so the
+whole team gets the same rules.
 
 ## 3. Add it to a repository that already has instructions
 
-Keep your existing `CLAUDE.md` and import the blueprint next to it, so your
-project rules stay yours and the generic rules stay easy to update.
+Keep your existing files. Put the blueprint beside them, so your project rules
+stay yours and the generic rules stay easy to update.
+
+**Claude Code only:**
 
 ```bash
 # macOS, Linux, WSL
@@ -137,33 +162,46 @@ Add one line to your existing `CLAUDE.md`, outside any code block:
 @.claude/engineering-blueprint.md
 ```
 
-Then:
+**Codex, Antigravity or several agents:** use one shared folder.
 
-1. Delete **section 0** from `.claude/engineering-blueprint.md`; your own
-   `CLAUDE.md` already describes the project.
-2. Read both files for contradictions. If two rules disagree, Claude may
+```bash
+# macOS, Linux, WSL
+mkdir -p .agents
+[ -e .agents/engineering-blueprint.md ] || cp ../engineering-blueprint/CLAUDE.md .agents/engineering-blueprint.md
+```
+
+```powershell
+# Windows PowerShell
+New-Item -ItemType Directory -Force .agents | Out-Null
+if (-not (Test-Path .agents/engineering-blueprint.md)) { Copy-Item ../engineering-blueprint/CLAUDE.md .agents/engineering-blueprint.md }
+```
+
+Then add the matching line to each entry file:
+
+- `CLAUDE.md`: `@.agents/engineering-blueprint.md`
+- `AGENTS.md`: the two sentences in [AGENTS.example.md](AGENTS.example.md),
+  which ask the agent to read the file. Codex has no import syntax, so ask it
+  to confirm in step 6.
+
+Finish with the same three checks for every agent:
+
+1. Delete **section 0** from the copied blueprint; your own file already
+   describes the project.
+2. Read both files for contradictions. If two rules disagree, the agent may
    follow either, so keep the one you mean and delete the other.
-3. Rules in your own `CLAUDE.md` should say when they override the
-   blueprint, for example "Use Yarn, not npm, despite the blueprint."
+3. Rules in your own file should say when they override the blueprint, for
+   example "Use Yarn, not npm, despite the blueprint."
 
 See [`examples/CLAUDE.project-example.md`](examples/CLAUDE.project-example.md)
 for a short project file that imports the blueprint.
 
-## Optional profiles and other providers
-
-Read only the profile that matches the task. Keep the core rules short and
-keep project facts in the project repository. `AGENTS.example.md` and
-`GEMINI.example.md` show thin adapters for other providers. Verify each
-provider's current documentation for file discovery, models, tools, MCP and
-permission controls before activating an adapter.
-
-Use the [curated capability catalogue](CAPABILITIES.md) as a starting point.
-It contains links and review boundaries, not an install-everything recipe.
-
 ## 4. Make it your personal default
 
-This applies the rules to every project on your machine. Your personal file
-loads together with each project's own `CLAUDE.md`.
+This applies the rules to every project on your machine, together with each
+project's own file. It changes a user-level file, so read what is there first.
+These commands never replace an existing file.
+
+**Claude Code:**
 
 ```bash
 # macOS, Linux, WSL
@@ -189,15 +227,78 @@ if (Test-Path (Join-Path $dir 'CLAUDE.md')) {
 }
 ```
 
+**Codex** reads `~/.codex/AGENTS.md` (or the folder in `CODEX_HOME`), and
+**Antigravity** reads `~/.gemini/AGENTS.md`. Run the line for the agent you
+use, from the folder that holds your clone:
+
+```bash
+# macOS, Linux, WSL
+mkdir -p ~/.codex && { [ -e ~/.codex/AGENTS.md ] || cp engineering-blueprint/CLAUDE.md ~/.codex/AGENTS.md; }
+mkdir -p ~/.gemini && { [ -e ~/.gemini/AGENTS.md ] || cp engineering-blueprint/CLAUDE.md ~/.gemini/AGENTS.md; }
+```
+
+```powershell
+# Windows PowerShell
+foreach ($dir in "$HOME/.codex", "$HOME/.gemini") {
+  New-Item -ItemType Directory -Force $dir | Out-Null
+  if (-not (Test-Path "$dir/AGENTS.md")) { Copy-Item engineering-blueprint/CLAUDE.md "$dir/AGENTS.md" }
+}
+```
+
+If the file already exists, nothing is copied: merge by hand the sections you
+want.
+
 In a personal file, leave section 0 as general preferences or delete it;
-project facts belong in each project's own `CLAUDE.md`.
+project facts belong in each project's own file.
 
-## 5. Check that it loaded
+**Several projects?** Keep one clone at one revision, set the personal default
+once, and give each repository a short file with its own facts and commands.
 
-Start Claude Code in the project and run `/context`. The blueprint file (or
-your `CLAUDE.md` that imports it) appears under **Memory files**. The first
-time a project imports a file from outside the project folder, Claude Code
-asks you to approve the import.
+## 5. Add profiles and capabilities (Standard and Advanced)
+
+Copy only what you will use. Run this from the project root:
+
+```bash
+# macOS, Linux, WSL
+mkdir -p .agents/blueprint
+for f in PROFILES.md WORKFLOWS.md MANIFEST.example.json; do
+  [ -e ".agents/blueprint/$f" ] || cp "../engineering-blueprint/$f" .agents/blueprint/
+done
+```
+
+```powershell
+# Windows PowerShell
+New-Item -ItemType Directory -Force .agents/blueprint | Out-Null
+foreach ($f in 'PROFILES.md', 'WORKFLOWS.md', 'MANIFEST.example.json') {
+  if (-not (Test-Path ".agents/blueprint/$f")) { Copy-Item "../engineering-blueprint/$f" .agents/blueprint/ }
+}
+```
+
+- In `PROFILES.md`, keep the sections the table at its top lists for your kind
+  of project and delete the rest.
+- Do not import these files. Add one line to your entry file instead: "Read the
+  matching section of `.agents/blueprint/PROFILES.md` before work in that area."
+  Text that loads in every session costs attention in every session.
+- Record each external tool in the manifest before anyone installs it. The
+  [capability catalogue](CAPABILITIES.md) is a list of starting points, not an
+  install-everything recipe.
+
+For the Advanced level, follow the
+[knowledge template](modules/knowledge-template/README.md). It ships schemas,
+examples and hook fragments. It does not ship a runtime.
+
+## 6. Check that it loaded
+
+Start a new session in the project, then:
+
+| Agent       | Check                                                                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code | Run `/context`. The blueprint file, or the file that imports it, appears under **Memory files**. Approve an import from outside the project when asked.               |
+| Codex       | Run `codex --ask-for-approval never "List the instruction sources you loaded."` or ask the same in a session. If your `AGENTS.md` points at the blueprint, ask for one rule from it. |
+| Antigravity | There is no documented command that lists loaded rules. Ask "Which instruction files apply to this workspace?" and then for one rule from the blueprint.              |
+
+An agent that only says "yes" has not proved anything. Ask it to quote a rule
+and name the file.
 
 ## Customize it
 
@@ -205,33 +306,51 @@ asks you to approve the import.
   200 lines per file and delete what your team does not need.
 - **Be specific.** "Run `npm test -- --run` before committing" is followed
   more reliably than "test your code".
-- **Split by area** when a project grows: put rules for one part of the code
-  in `.claude/rules/*.md` files.
+- **Split by area** when a project grows: `.claude/rules/*.md` for Claude Code,
+  `.agents/rules/*.md` for Antigravity, an `AGENTS.md` in the subfolder for
+  Codex.
 - **Personal notes** for one repository go in `CLAUDE.local.md`, which you add
   to `.gitignore`.
 - When a rule turns out to be wrong, change the file, not your prompt.
 
 ## Update it
 
-- **Cloned repository:** `git -C engineering-blueprint pull`, then compare the
-  new `CLAUDE.md` with your copy (`git diff --no-index`) and take the changes
-  you want.
-- **Imported copy:** download it again over `.claude/engineering-blueprint.md`
-  only if you have not edited it; otherwise compare first. This is why the
-  import setup keeps your own rules in a separate file.
-- Read the [commit history](https://github.com/macmma322/engineering-blueprint/commits/main)
-  to see what changed and why.
+- **Clone:** `git -C engineering-blueprint fetch --tags`, read the
+  [changelog](CHANGELOG.md), then check out the new tag or commit and compare
+  it with your copy (`git diff --no-index`). Take the changes you want.
+- **Copied file:** copy it again only if you have not edited it; otherwise
+  compare first. This is why step 3 keeps your own rules in a separate file.
+
+## Undo it
+
+Everything above is a text file in a known place, so undoing it means removing
+those files:
+
+1. In a project, revert the commit that added them. Before a commit, delete
+   only the files you added: `AGENTS.md` or `CLAUDE.md` if step 2 created them,
+   `.claude/engineering-blueprint.md`, `.agents/engineering-blueprint.md` and
+   `.agents/blueprint/`. Then remove the line that points at them.
+2. For a personal default, delete the copied file, or remove the line you
+   added, in `~/.claude`, `~/.codex` or `~/.gemini`.
+3. Start a new session and repeat step 6. The blueprint should be gone.
+
+Removing the blueprint does not remove your agent. Claude Code documents its
+own [uninstall steps](https://code.claude.com/docs/en/setup#uninstall-claude-code);
+for the others, use the official guide linked above.
 
 ## Troubleshooting
 
-| Problem                                    | What to check                                                                                                                                                                   |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude ignores the rules                   | Run `/context`. If the file is missing, check its name (`CLAUDE.md`, capitals matter on Linux and macOS) and that you started Claude Code in the project folder or below it.    |
-| The import does nothing                    | The `@path` line must not be inside backticks or a code block, and the path is relative to the file that contains it. Approve external imports when asked.                      |
-| Two rules conflict                         | Remove one. Claude may follow either when instructions disagree.                                                                                                                |
-| `claude` is not recognized                 | Open a new terminal after installing. Then see [Troubleshoot installation](https://code.claude.com/docs/en/troubleshoot-install). `claude doctor` prints a read-only diagnosis. |
-| PowerShell says `irm` or `&&` is not valid | You are in CMD, not PowerShell, or the other way round. Use the command for your shell.                                                                                         |
-| Download fails                             | Check that `raw.githubusercontent.com` is reachable, or use the Download button on the website.                                                                                 |
+| Problem                                    | What to check                                                                                                                                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The agent ignores the rules                | Repeat step 6. If the file is missing, check its name (capitals matter on Linux and macOS) and that you started the agent in the project folder or below it.                          |
+| The `@path` import does nothing            | It works in Claude Code only. The line must not be inside backticks or a code block, and the path is relative to the file that contains it. Approve external imports when asked.      |
+| Codex loads only part of the rules         | All `AGENTS.md` files share a size limit (`project_doc_max_bytes`). Shorten the files before you raise it.                                                                            |
+| Codex ignores `AGENTS.md`                  | Look for an `AGENTS.override.md` in the same folder: it wins.                                                                                                                         |
+| Antigravity ignores a file in `.agents/rules` | The frontmatter needs `trigger: always_on`, `model_decision`, `glob` or `manual`. See [the example](examples/antigravity-rule.example.md).                                          |
+| Two rules conflict                         | Remove one. An agent may follow either when instructions disagree.                                                                                                                    |
+| `claude` is not recognized                 | Open a new terminal after installing. Then see [Troubleshoot installation](https://code.claude.com/docs/en/troubleshoot-install). `claude doctor` prints a read-only diagnosis.      |
+| PowerShell says `irm` or `&&` is not valid | You are in CMD, not PowerShell, or the other way round. Use the command for your shell.                                                                                               |
+| Download fails                             | Check that `raw.githubusercontent.com` is reachable, or use the Download button on the website.                                                                                      |
 
 ## Contribute
 

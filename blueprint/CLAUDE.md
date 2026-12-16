@@ -246,6 +246,15 @@ Verify with the cheapest sufficient method, in this order:
 
 ## 10. Frontend and motion (delete if not applicable)
 
+### 10.1 Modern Web Guidance — required for applicable web work
+
+For non-trivial browser-facing work, use the admitted Modern Web Guidance
+capability and the [web guidance profile](PROFILES.md#web-platform-guidance).
+Verify the result in the project's target browsers and record the guidance
+actually consulted.
+
+### 10.2 Frontend and motion rules
+
 - Animation must communicate state, hierarchy, continuity, progress,
   feedback or spatial relationship. Never animate only because it is
   possible.

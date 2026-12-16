@@ -1,0 +1,614 @@
+---
+import CopyButton from '@/components/ui/CopyButton.astro';
+import Button from '@/components/ui/Button.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import DocsPage from '@/components/blueprint/DocsPage.astro';
+import mirror from '../../../scripts/blueprint-mirror.json';
+import { RELEASE } from '@/data/blueprint';
+import {
+  AGENTS,
+  DEFAULTS,
+  LEVELS,
+  PROFILES,
+  SCOPES,
+  STEPS,
+  SYSTEMS,
+  buildSetup,
+  options,
+  stepText,
+} from '@/data/blueprint-setup';
+import { BLUEPRINT_REPO } from '@/data/open-source';
+import { LOCALE_META, useI18n } from '@/i18n';
+import { blueprint } from '@/i18n/ui/blueprint';
+
+const { locale, t } = useI18n(Astro);
+const s = t(blueprint).setup;
+const o = t(options);
+const text = t(stepText);
+const source = { repo: BLUEPRINT_REPO, commit: mirror.commit, release: RELEASE.tag };
+// The page is complete without JavaScript: it shows the default selection.
+const first = buildSetup(DEFAULTS, source);
+const groups = [
+  { name: 'agent', legend: s.form.agent, ids: AGENTS, text: o.agent },
+  { name: 'os', legend: s.form.os, ids: SYSTEMS, text: o.os },
+  { name: 'scope', legend: s.form.scope, ids: SCOPES, text: o.scope },
+  { name: 'level', legend: s.form.level, ids: LEVELS, text: o.level },
+] as const;
+const guides = [
+  { id: 'claude', url: 'https://code.claude.com/docs/en/setup' },
+  { id: 'codex', url: 'https://learn.chatgpt.com/docs/codex/cli' },
+  { id: 'antigravity', url: 'https://antigravity.google/docs/install?tab=cli' },
+] as const;
+const commandsOf = (setup: typeof first) =>
+  setup.steps
+    .filter((step) => step.id === 'clone' || step.id === 'rules' || step.id === 'profiles')
+    .map((step) => step.code)
+    .join('\n\n');
+const guide = `${BLUEPRINT_REPO}/blob/${mirror.commit}/${locale === 'bg' ? 'SETUP.bg.md' : 'SETUP.md'}`;
+---
+
+<DocsPage id="setup" title={s.title} lede={s.lede}>
+  <section id="choose" class="container group" aria-labelledby="g-choose">
+    <SectionHeader label={s.form.label} id="g-choose" title={s.form.title} />
+    <noscript>
+      <p class="note">{s.form.noScript}</p>
+    </noscript>
+    <form
+      class="chooser"
+      data-setup
+      data-source={JSON.stringify(source)}
+      data-updated={s.prompt.updated}
+      autocomplete="off"
+    >
+      {groups.map((g) => (
+        <fieldset class={`q q-${g.name}`}>
+          <legend class="label">{g.legend}</legend>
+          <div class="opts">
+            {g.ids.map((id) => {
+              const option = (g.text as Record<string, { name: string; hint: string }>)[id];
+              return (
+                <label class="opt">
+                  <input type="radio" name={g.name} value={id} checked={DEFAULTS[g.name] === id} />
+                  <span class="opt-name">{option?.name}</span>
+                  <span class="opt-hint">{option?.hint}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      ))}
+      <fieldset class="q q-profiles">
+        <legend class="label">{s.form.profiles}</legend>
+        <div class="opts">
+          {PROFILES.map((id) => (
+            <label class="opt opt-slim">
+              <input
+                type="checkbox"
+                name="profiles"
+                value={id}
+                checked={DEFAULTS.profiles.includes(id)}
+              />
+              <span class="opt-name">{o.profiles[id]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p class="note personal-note">{s.form.personalNote}</p>
+    </form>
+  </section>
+
+  <section id="prompt" class="container group" aria-labelledby="g-prompt">
+    <SectionHeader
+      label={s.prompt.label}
+      id="g-prompt"
+      title={s.prompt.title}
+      lede={s.prompt.lede}
+    />
+    <div class="sheet">
+      <div class="bar">
+        <CopyButton value={first.prompt} label={s.prompt.copy} text={s.prompt.copy} />
+        <button class="dl" type="button" data-setup-download hidden>
+          {s.prompt.download}
+        </button>
+        <fieldset class="lang">
+          <legend class="visually-hidden">{s.form.lang}</legend>
+          {(['en', 'bg'] as const).map((code) => (
+            <label>
+              <input
+                type="radio"
+                name="lang"
+                value={code}
+                checked={DEFAULTS.lang === code}
+                data-setup-lang
+              />
+              <span lang={code}>{LOCALE_META[code].name}</span>
+            </label>
+          ))}
+        </fieldset>
+      </div>
+      <pre
+        class="prompt"
+        tabindex="0"
+        role="region"
+        aria-label={s.prompt.region}
+        lang="en"
+        data-setup-prompt><code>{first.prompt}</code></pre>
+    </div>
+    <p class="visually-hidden" role="status" data-setup-status></p>
+  </section>
+
+  <section id="commands" class="container group" aria-labelledby="g-commands">
+    <SectionHeader
+      label={s.manual.label}
+      id="g-commands"
+      title={s.manual.title}
+      lede={s.manual.lede}
+    />
+    <div class="all" data-setup-all>
+      <CopyButton value={commandsOf(first)} label={s.manual.copyAll} text={s.manual.copyAll} />
+    </div>
+    <ol role="list" class="steps">
+      {STEPS.map((id) => {
+        const step = first.steps.find((x) => x.id === id);
+        return (
+          <li class="step" data-step={id} hidden={!step}>
+            <h3 class="step-title">{text[id].title}</h3>
+            <p class="note">{text[id].note}</p>
+            <pre class="cmd" lang="en"><code>{step?.code}</code></pre>
+            <CopyButton value={step?.code ?? ''} label={`${s.manual.copyStep}: ${text[id].title}`} />
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+
+  <section id="install" class="container group" aria-labelledby="g-install">
+    <SectionHeader
+      label={s.before.label}
+      id="g-install"
+      title={s.before.title}
+      lede={s.before.lede}
+    />
+    <ul role="list" class="guides">
+      {guides.map((g) => (
+        <li>
+          <h3 class="step-title">{o.agent[g.id].name}</h3>
+          <p class="note">{s.before.items[g.id]}</p>
+          <a class="text-link" href={g.url} rel="noopener">
+            {s.before.guide}
+            <span class="visually-hidden">: {o.agent[g.id].name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="help" class="container group" aria-labelledby="g-help">
+    <SectionHeader label={s.trouble.label} id="g-help" title={s.trouble.title} />
+    <div class="faq">
+      {s.trouble.items.map((item) => (
+        <details>
+          <summary>{item.q}</summary>
+          <p class="note">{item.a}</p>
+        </details>
+      ))}
+    </div>
+    <p class="note">{s.trouble.update}</p>
+    <div class="actions">
+      <Button href={guide} variant="secondary" icon="external" external>
+        {s.trouble.guide}
+      </Button>
+      <Button
+        href={`${BLUEPRINT_REPO}/tree/${mirror.commit}`}
+        variant="ghost"
+        icon="external"
+        external
+      >
+        {s.trouble.source}
+      </Button>
+    </div>
+    <p class="note tested">{s.trouble.tested}</p>
+  </section>
+</DocsPage>
+
+<script>
+  import { buildSetup, type Selection, type Source } from '@/data/blueprint-setup';
+
+  const form = document.querySelector<HTMLFormElement>('[data-setup]');
+  const out = document.querySelector<HTMLElement>('[data-setup-prompt]');
+  const copyPrompt = out?.parentElement?.querySelector<HTMLButtonElement>('[data-copy]');
+  const copyAll = document.querySelector<HTMLButtonElement>('[data-setup-all] [data-copy]');
+  const download = document.querySelector<HTMLButtonElement>('[data-setup-download]');
+  const status = document.querySelector<HTMLElement>('[data-setup-status]');
+
+  if (form && out && copyPrompt && copyAll && download && status) {
+    const source = JSON.parse(form.dataset.source ?? '{}') as Source;
+    const langs = document.querySelectorAll<HTMLInputElement>('[data-setup-lang]');
+    let markdown = '';
+
+    const read = () => {
+      const data = new FormData(form);
+      return {
+        ...Object.fromEntries(data),
+        profiles: data.getAll('profiles'),
+        lang: [...langs].find((i) => i.checked)?.value,
+      } as unknown as Selection;
+    };
+
+    const update = () => {
+      // Profiles and levels do not apply to a personal default (the note says so).
+      const personal = new FormData(form).get('scope') === 'personal';
+      for (const set of form.querySelectorAll<HTMLFieldSetElement>('.q-level, .q-profiles'))
+        set.disabled = personal;
+
+      // Read after that: FormData leaves out the fields of a disabled fieldset.
+      const setup = buildSetup(read(), source);
+      markdown = setup.markdown;
+      out.firstElementChild!.textContent = setup.prompt;
+      out.lang = setup.selection.lang;
+      copyPrompt.dataset.copy = setup.prompt;
+      copyAll.dataset.copy = setup.steps
+        .filter((s) => s.id === 'clone' || s.id === 'rules' || s.id === 'profiles')
+        .map((s) => s.code)
+        .join('\n\n');
+      for (const li of document.querySelectorAll<HTMLElement>('[data-step]')) {
+        const step = setup.steps.find((s) => s.id === li.dataset.step);
+        li.hidden = !step;
+        if (!step) continue;
+        li.querySelector('code')!.textContent = step.code;
+        li.querySelector<HTMLButtonElement>('[data-copy]')!.dataset.copy = step.code;
+      }
+    };
+
+    const onChange = () => {
+      update();
+      status.textContent = '';
+      requestAnimationFrame(() => (status.textContent = form.dataset.updated ?? ''));
+    };
+    form.addEventListener('change', onChange);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    for (const input of langs) input.addEventListener('change', onChange);
+
+    download.hidden = false;
+    download.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'engineering-blueprint-setup.md';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    // Also after back/forward, where the browser restores the choices.
+    window.addEventListener('pageshow', update);
+    update();
+  }
+</script>
+
+<style>
+  .group {
+    padding-top: var(--space-2xl);
+  }
+
+  .note {
+    max-width: 62ch;
+    color: var(--fg-2);
+    font-size: var(--text-caption);
+    line-height: 1.6;
+  }
+
+  /* ---------- Choices: native radios drawn as a control panel ---------- */
+  .chooser {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  @media (min-width: 64rem) {
+    .chooser {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-l) var(--space-xl);
+    }
+    .q-profiles,
+    .personal-note {
+      grid-column: 1 / -1;
+    }
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0 0 var(--space-2xs);
+  }
+
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xs);
+  }
+
+  /* Three levels: a row, or a column where a row is too narrow. */
+  .q-level .opts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  }
+
+  @media (max-width: 39.99rem) {
+    .q-level .opts {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .q-profiles .opts {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .opt {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.6rem;
+    align-items: center;
+    align-content: center;
+    min-height: 44px;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .opt:hover {
+    border-color: var(--line-strong);
+  }
+
+  .opt:has(:checked) {
+    border-color: var(--fg-2);
+    background: var(--ink-2);
+  }
+
+  .opt:has(:focus-visible),
+  .lang label:has(:focus-visible) {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  .opt input,
+  .lang input {
+    accent-color: var(--fg);
+  }
+
+  .opt-name {
+    font-weight: var(--w-medium);
+    color: var(--fg);
+    line-height: 1.3;
+  }
+
+  .opt-hint {
+    grid-column: 2;
+    font-size: var(--text-caption);
+    line-height: 1.35;
+    color: var(--fg-3);
+  }
+
+  fieldset:disabled .opt {
+    border-style: dashed;
+    background: transparent;
+    cursor: not-allowed;
+  }
+
+  fieldset:disabled :is(.opt-name, .opt-hint) {
+    color: var(--fg-3);
+  }
+
+  .personal-note {
+    display: none;
+  }
+
+  .chooser:has([value='personal']:checked) .personal-note {
+    display: block;
+  }
+
+  /* ---------- The prompt sheet ---------- */
+  .sheet {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--ink-deep);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-xs);
+    padding: var(--space-xs);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .dl {
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    color: var(--fg-2);
+    font-size: var(--text-caption);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .dl:is(:hover, :focus-visible) {
+    color: var(--fg);
+    border-color: var(--fg-2);
+  }
+
+  .lang {
+    display: flex;
+    gap: var(--space-xs);
+    margin-inline-start: auto;
+  }
+
+  .lang label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding-inline: 0.3rem;
+    font-size: var(--text-caption);
+    color: var(--fg-2);
+    cursor: pointer;
+  }
+
+  .prompt {
+    max-height: 34rem;
+    overflow: auto;
+    padding: var(--space-m);
+    color: var(--fg-2);
+  }
+
+  .prompt,
+  .cmd {
+    font-family: var(--ff-mono);
+    font-size: var(--text-label);
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- Steps ---------- */
+  .all {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-l);
+  }
+
+  .steps {
+    counter-reset: step;
+    display: grid;
+    gap: var(--space-l);
+    max-width: 60rem;
+  }
+
+  .step {
+    counter-increment: step;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xs);
+    justify-items: start;
+    padding-inline-start: clamp(2.4rem, 1.6rem + 3vw, 4rem);
+  }
+
+  .step[hidden] {
+    display: none;
+  }
+
+  .step::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    inset: 0.2rem auto auto 0;
+    font-family: var(--ff-mono);
+    font-size: var(--text-caption);
+    color: var(--fg-3);
+  }
+
+  .step:is(:hover, :focus-within)::before {
+    color: var(--fg);
+  }
+
+  .step-title {
+    font-size: var(--step-1);
+    font-stretch: var(--wide-1);
+    font-weight: var(--w-semibold);
+    line-height: 1.25;
+  }
+
+  .cmd {
+    width: 100%;
+    padding: var(--space-xs) var(--space-s);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-s);
+    background: var(--ink-deep);
+    color: var(--fg);
+  }
+
+  /* ---------- Install, help ---------- */
+  .guides {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l);
+  }
+
+  .guides li {
+    display: grid;
+    gap: var(--space-2xs);
+    align-content: start;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+  }
+
+  .guides .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    justify-self: start;
+  }
+
+  .faq {
+    max-width: 60rem;
+    margin-bottom: var(--space-m);
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .faq details {
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    min-height: 52px;
+    font-weight: var(--w-medium);
+    color: var(--fg);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq summary::after {
+    content: '+';
+    font-family: var(--ff-mono);
+    color: var(--fg-3);
+  }
+
+  .faq [open] summary::after {
+    content: '−';
+  }
+
+  .faq details p {
+    padding-bottom: var(--space-s);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding-block: var(--space-m);
+  }
+
+  .tested {
+    color: var(--fg-3);
+  }
+</style>

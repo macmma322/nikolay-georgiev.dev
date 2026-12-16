@@ -26,7 +26,10 @@ export const openSource = {
       formatValue: { en: 'Markdown & JSON', bg: 'Markdown и JSON' },
       license: { en: 'License', bg: 'Лиценз' },
       providers: { en: 'Agents', bg: 'Агенти' },
-      providersValue: { en: 'Claude · Codex · Gemini', bg: 'Claude · Codex · Gemini' },
+      providersValue: {
+        en: 'Claude Code · Codex · Antigravity',
+        bg: 'Claude Code · Codex · Antigravity',
+      },
       sections: { en: 'CLAUDE.md sections', bg: 'Раздели в CLAUDE.md' },
       mirror: { en: 'Pinned revision', bg: 'Синхронизиран commit' },
       mirrorFiles: { en: 'files', bg: 'файла' },
@@ -41,7 +44,7 @@ export const openSource = {
         {
           code: '01',
           name: { en: 'Portable core & adapters', bg: 'Преносимо ядро и адаптери' },
-          files: 'CLAUDE.md · AGENTS.example.md · GEMINI.example.md · SETUP.md',
+          files: 'CLAUDE.md · AGENTS.example.md · SETUP.md',
           detail: {
             en: 'Shared engineering principles, evidence hierarchy, risk-scaled workflow, Git, testing and security rules with thin provider-neutral entrypoints and bilingual setup guides.',
             bg: 'Общи инженерни принципи, йерархия на доказателствата, процес според риска, Git, тестване и сигурност с тънки адаптери и двуезични ръководства за настройка.',
@@ -125,8 +128,8 @@ export const openSource = {
         bg: 'Стартирайте агента в проекта и проверете дали файлът е зареден (в Claude Code изпълнете /context и проверете Memory files).',
       },
       existing: {
-        en: 'Already have a CLAUDE.md, or adopting across Claude Code, Codex and Gemini CLI? The setup guide covers side-by-side imports and updates.',
-        bg: 'Вече имате CLAUDE.md или внедрявате рамката в Claude Code, Codex и Gemini CLI? Ръководството описва импортиране и обновяване.',
+        en: 'Already have a CLAUDE.md, or adopting across Claude Code, Codex and Antigravity? The setup guide covers side-by-side imports and updates.',
+        bg: 'Вече имате CLAUDE.md или внедрявате рамката в Claude Code, Codex и Antigravity? Ръководството описва импортиране и обновяване.',
       },
       guide: { en: 'Read the setup guide', bg: 'Ръководство за настройка' },
       contribute: { en: 'Contribute on GitHub', bg: 'Предложете промяна в GitHub' },
@@ -137,8 +140,8 @@ export const openSource = {
         bg: 'Пълно внедряване: профили, адаптери и заключени мениджъри',
       },
       lede: {
-        en: 'Clone the full MIT repository when you want optional profiles, AGENTS/GEMINI example adapters, and the sanitized capability manifest alongside CLAUDE.md.',
-        bg: 'Клонирайте цялото MIT хранилище, когато искате допълнителните профили, примерните адаптери AGENTS/GEMINI и примерния манифест за възможности заедно с CLAUDE.md.',
+        en: 'Clone the full MIT repository when you want optional profiles, the AGENTS example adapter, and the sanitized capability manifest alongside CLAUDE.md.',
+        bg: 'Клонирайте цялото MIT хранилище, когато искате допълнителните профили, примерния адаптер AGENTS и примерния манифест за възможности заедно с CLAUDE.md.',
       },
       cloneLabel: { en: 'Clone full framework', bg: 'Клонирайте цялата рамка' },
       copyClone: { en: 'Copy clone command', bg: 'Копирайте командата за клониране' },

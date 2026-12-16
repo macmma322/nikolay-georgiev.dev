@@ -185,7 +185,7 @@ export const knowledgeGraph = {
   },
 
   demo: {
-    label: { en: '05 · Demo', bg: '05 · Демо' },
+    label: { en: '06 · Demo', bg: '06 · Демо' },
     title: { en: 'Explore the sample graph', bg: 'Разгледайте примерния граф' },
     lede: {
       en: 'Ten nodes from the system’s own architecture. Pick a node to see what it touches, switch to impact to see what depends on it, or trace a path between two nodes.',
@@ -296,7 +296,7 @@ export const knowledgeGraph = {
   },
 
   template: {
-    label: { en: '06 · Template', bg: '06 · Шаблон' },
+    label: { en: '07 · Template', bg: '07 · Шаблон' },
     title: { en: 'Adopt the template', bg: 'Възприемане на шаблона' },
     steps: [
       {

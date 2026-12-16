@@ -111,6 +111,56 @@ export const seo = {
       bg: 'Илюстративен санитизиран граф от локалната система за знания на Николай Георгиев: решения, графи на кода, ограничено извличане и безопасна синхронизация.',
     },
   },
+  blueprintSetup: {
+    title: {
+      en: 'Set up AI coding agents with one prompt',
+      bg: 'Настройка на AI агенти с един промпт',
+    },
+    description: {
+      en: 'Choose Claude Code, Codex or Antigravity, your system and project type, and get one setup prompt plus tested commands for the Engineering Blueprint.',
+      bg: 'Изберете Claude Code, Codex или Antigravity, система и вид проект и вземете един промпт и проверени команди за настройка на Engineering Blueprint.',
+    },
+  },
+  blueprintArchitecture: {
+    title: {
+      en: 'Architecture for AI coding agents',
+      bg: 'Архитектура за работа с AI агенти',
+    },
+    description: {
+      en: 'One set of rules, thin adapters, three agents and a person who decides: how the Engineering Blueprint fits together, and which parts are public or private.',
+      bg: 'Общи правила, тънки адаптери, три агента и човек, който решава: как се свързват частите на Engineering Blueprint и кои от тях са публични или частни.',
+    },
+  },
+  blueprintCapabilities: {
+    title: {
+      en: 'Capability catalogue for AI agents',
+      bg: 'Каталог на възможности за AI агенти',
+    },
+    description: {
+      en: 'Search the skills, MCP servers and tools Nikolay Georgiev reviewed for AI-assisted engineering, each with its license, status, agents and limits.',
+      bg: 'Търсете сред уменията, MCP сървърите и инструментите, прегледани от Николай Георгиев за работа с AI, с техния лиценз, статус и ограничения.',
+    },
+  },
+  blueprintWorkflows: {
+    title: {
+      en: 'AI-assisted engineering workflow',
+      bg: 'Работен процес с AI агенти',
+    },
+    description: {
+      en: 'Fifteen stages from project discovery to handoff, scaled to the risk of the change, with measured examples of using less context and their limits.',
+      bg: 'Петнадесет етапа от запознаването с проекта до предаването според риска на промяната, с измерени примери за по-малък контекст и ограниченията им.',
+    },
+  },
+  blueprintCoordination: {
+    title: {
+      en: 'How AI coding agents hand over work',
+      bg: 'Предаване на работа между AI агенти',
+    },
+    description: {
+      en: 'Two worked examples with made-up data: Claude gives Codex a bounded task, and Antigravity continues from a handoff page. What is tested and what is not.',
+      bg: 'Два примера с измислени данни: Claude възлага задача на Codex, а Antigravity продължава от страница за предаване. Какво е проверено и какво не е.',
+    },
+  },
   notFound: {
     title: { en: 'Page not found', bg: 'Няма такава страница' },
     description: {
@@ -129,6 +179,11 @@ export const seo = {
     openSource: { en: 'Open source', bg: 'Отворен код' },
     blueprint: { en: 'CLAUDE.md blueprint', bg: 'CLAUDE.md' },
     knowledgeGraph: { en: 'Knowledge graph', bg: 'Граф на знанията' },
+    blueprintSetup: { en: 'Setup', bg: 'Настройка' },
+    blueprintArchitecture: { en: 'Architecture', bg: 'Архитектура' },
+    blueprintCapabilities: { en: 'Capabilities', bg: 'Възможности' },
+    blueprintWorkflows: { en: 'Workflows', bg: 'Работни процеси' },
+    blueprintCoordination: { en: 'Coordination', bg: 'Координация' },
   },
   imageAlt: {
     /** The home card, also used by About, Lab, Contact and the 404s. */

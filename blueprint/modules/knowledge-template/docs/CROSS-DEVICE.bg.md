@@ -107,7 +107,7 @@ systemctl --user daemon-reload && systemctl --user enable --now ks-sync.timer
 Първо архивирайте настройките на доставчика и слейте до съществуващите hooks.
 
 - **Claude Code**: изпълнявайте `ks hook --provider claude --event SessionStart|Stop|SessionEnd` с таймаут 30 секунди, както в [`../adapters/claude-hooks.example.json`](../adapters/claude-hooks.example.json). Чете собствения ид на сесията и работната папка от payload.
-- **Codex CLI** няма hook за начало или край на сесия. Верижете настройката му `notify`, така че съществуващата notify команда да се изпълни първа, после `ks hook --provider codex --event turn-ended`. Сесиите тогава приключват с изтичане на лизинга. Алтернативата с изрична обвивка е в [`../adapters/codex-wrapper.md`](../adapters/codex-wrapper.md).
+- **Codex CLI** има куки `SessionStart`, `Stop` и `SessionEnd`, които се изпълняват едва след като ги прегледате и одобрите ([Codex hooks](https://learn.chatgpt.com/codex/hooks)). `SessionEnd` разполага най-много с три секунди, затова нека прави само един кратък локален запис. Където куките не са одобрени, например при нова настройка на `codex exec`, сесиите приключват с изтичане на лизинга. Алтернативата с изрична обвивка е в [`../adapters/codex-wrapper.md`](../adapters/codex-wrapper.md).
 - **Gemini CLI**: непроверено. Вижте [`../adapters/gemini-hooks.example.json`](../adapters/gemini-hooks.example.json) и списъка с ограничения.
 
 ## Връщане назад

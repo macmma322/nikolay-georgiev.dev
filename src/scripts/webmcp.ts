@@ -5,6 +5,8 @@
 // Tool arguments come from an agent and are untrusted: each is checked against
 // its schema before use, and results are capped in size.
 
+import type { Selection, Source } from '@/data/blueprint-setup';
+
 type Locale = 'en' | 'bg';
 type Json = Record<string, unknown>;
 
@@ -22,6 +24,8 @@ interface Index {
   projects: Record<Locale, Json[]>;
   skills: Record<Locale, Json[]>;
   docs: { path: string; section: string; url: string; text: string }[];
+  capabilities: Record<Locale, Json[]>;
+  blueprint: Source;
 }
 
 interface ModelContext {
@@ -110,6 +114,51 @@ const matches = (query: string, fields: unknown[]) => {
   return terms.every((t) => hay.includes(t));
 };
 const pageLocale = (): Locale => (document.documentElement.lang.startsWith('bg') ? 'bg' : 'en');
+
+// The generator loads only when a setup tool is called.
+const setup = async (input: Json, data: Index) => {
+  const { PROFILES, buildSetup } = await import('@/data/blueprint-setup');
+  const { profiles, language, ...rest } = input;
+  const chosen = profiles === undefined ? undefined : String(profiles).split(',');
+  const unknown = chosen?.find((p) => !(PROFILES as readonly string[]).includes(p));
+  if (unknown) throw new Error(`unknown profile "${unknown}"; use ${PROFILES.join(', ')}`);
+  const selection = {
+    ...rest,
+    ...(chosen && { profiles: chosen }),
+    lang: (language ?? 'en') as Locale,
+  } as unknown as Partial<Selection>;
+  return buildSetup(selection, data.blueprint);
+};
+const choice = (description: string, values: string[]): Prop => ({
+  type: 'string',
+  enum: values,
+  maxLength: 12,
+  description,
+});
+const setupInput: Schema = {
+  type: 'object',
+  properties: {
+    agent: choice('Coding agent to set up.', ['claude', 'codex', 'antigravity', 'all']),
+    os: choice('Operating system.', ['macos', 'linux', 'wsl', 'windows']),
+    scope: choice('New project, existing project, personal default or several projects.', [
+      'new',
+      'existing',
+      'personal',
+      'multi',
+    ]),
+    level: choice('How much to adopt (default core).', ['core', 'standard', 'advanced']),
+    profiles: {
+      type: 'string',
+      maxLength: 100,
+      pattern: '^[a-z]+(,[a-z]+)*$',
+      description:
+        'Comma-separated: general, backend, frontend, commercial, fullstack, game, systems, embedded, ai, creative.',
+    },
+    language: choice('Language of the text (default en).', ['en', 'bg']),
+  },
+  required: ['agent', 'os', 'scope'],
+  additionalProperties: false,
+};
 
 interface Tool {
   name: string;
@@ -240,7 +289,100 @@ const tools: Tool[] = [
       data.docs
         .filter((d) => matches(String(query), [d.path, d.section, d.text]))
         .slice(0, n as number)
-        .map((d) => ({ ...d, text: d.text.slice(0, 300) })),
+        .map((d) => {
+          // The snippet starts just before the first match, when it is in the text.
+          const term = words(query).trim().split(/\s+/)[0] ?? '';
+          const from = Math.max(0, words(d.text).indexOf(term) - 80);
+          return { ...d, text: d.text.slice(from, from + 300) };
+        }),
+  },
+  {
+    name: 'list_public_capabilities',
+    title: 'List reviewed capabilities',
+    description:
+      'List the skills, MCP servers and tools in the public Engineering Blueprint catalogue. "availability" is public, private (described only, cannot be installed) or open (review not finished). Being listed is not a recommendation to install.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', maxLength: 100, description: 'Keywords, e.g. "accessibility".' },
+        status: choice('Only entries with this status.', [
+          'production',
+          'development',
+          'installed',
+          'on-demand',
+          'admitted',
+          'candidate',
+          'reference',
+          'rejected',
+          'awaiting',
+        ]),
+        availability: choice('Only entries with this availability.', ['public', 'private', 'open']),
+        locale,
+      },
+      additionalProperties: false,
+    },
+    run: ({ query = '', status, availability, locale: l = pageLocale() }, data) =>
+      data.capabilities[l as Locale]
+        .filter(
+          (c) =>
+            (!status || c['status'] === status) &&
+            (!availability || c['availability'] === availability) &&
+            matches(String(query), [c['name'], c['category'], c['summary'], c['profiles']]),
+        )
+        .map(({ id, name, category, status: state, availability: access }) => ({
+          id,
+          name,
+          category,
+          status: state,
+          availability: access,
+        })),
+  },
+  {
+    name: 'get_capability_details',
+    title: 'Get capability details',
+    description:
+      'Get one catalogue entry by id (from list_public_capabilities): license, maintainer, official source, agents, cost, status and limits.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          maxLength: 40,
+          pattern: '^[a-z0-9-]+$',
+          description: 'Capability id, e.g. "playwright".',
+        },
+        locale,
+      },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    run: ({ id, locale: l = pageLocale() }, data) => {
+      const entry = data.capabilities[l as Locale].find((c) => c['id'] === id);
+      if (!entry) throw new Error(`no capability with id "${String(id)}"`);
+      return entry;
+    },
+  },
+  {
+    name: 'get_setup_instructions',
+    title: 'Get Blueprint setup commands',
+    description:
+      'Get the step-by-step commands and checks to add the public Engineering Blueprint to a project. The tool runs nothing. Show the commands to the user before running them.',
+    inputSchema: setupInput,
+    run: async (input, data) => {
+      const { selection, steps } = await setup(input, data);
+      return { source: data.blueprint, selection, steps };
+    },
+  },
+  {
+    name: 'generate_setup_prompt',
+    title: 'Generate a Blueprint setup prompt',
+    description:
+      'Write one prompt that a user can paste into their coding agent to add the public Engineering Blueprint. It asks the agent to inspect first and wait for approval.',
+    inputSchema: setupInput,
+    run: async (input, data) => {
+      const { selection, prompt } = await setup(input, data);
+      return { source: data.blueprint, selection, prompt };
+    },
   },
 ];
 
@@ -271,7 +413,7 @@ if (modelContext && typeof modelContext.registerTool === 'function') {
           async execute(input, { signal }) {
             const error = invalid(tool.inputSchema, input ?? {});
             if (error) throw new TypeError(error);
-            const result = JSON.stringify(tool.run(input ?? {}, await load(signal)));
+            const result = JSON.stringify(await tool.run(input ?? {}, await load(signal)));
             count(tool.name);
             return result.length > MAX_RESULT_CHARS
               ? JSON.stringify({ error: 'result too large; narrow the query' })

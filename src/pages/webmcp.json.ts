@@ -4,12 +4,15 @@ import { localizePath } from '@/i18n';
 import { getProjects } from '@/lib/projects';
 import { practices } from '@/data/skills';
 import { tech, techName } from '@/data/tech';
+import { RELEASE } from '@/data/blueprint';
 import { BLUEPRINT_REPO } from '@/data/open-source';
+import { accessOf, capabilities } from '@/lib/capabilities';
 import mirror from '../../scripts/blueprint-mirror.json';
 
 // The public data behind the site's WebMCP tools (src/scripts/webmcp.ts),
 // built once with the site. It holds only what the pages already show: case
-// study summaries, the skills list on /cv and the public blueprint mirror.
+// study summaries, the skills list on /cv, the capability catalogue and the
+// public blueprint mirror.
 // Nothing private or per-visitor is ever added here.
 
 const docs = import.meta.glob<string>('../../blueprint/**/*.md', {
@@ -95,7 +98,26 @@ export const GET: APIRoute = async ({ site }) => {
       ],
     ]),
   );
-  const body = { blueprintCommit: mirror.commit, projects, skills, docs: docSections() };
+  const catalogue = Object.fromEntries(
+    LOCALES.map((locale) => [
+      locale,
+      capabilities.map((c) => ({
+        ...c,
+        summary: c.summary[locale],
+        limits: c.limits[locale],
+        availability: accessOf(c),
+        page: `${origin}${localizePath('/open-source/capabilities', locale)}#${c.id}`,
+      })),
+    ]),
+  );
+  const body = {
+    blueprintCommit: mirror.commit,
+    blueprint: { repo: BLUEPRINT_REPO, commit: mirror.commit, release: RELEASE.tag },
+    projects,
+    skills,
+    capabilities: catalogue,
+    docs: docSections(),
+  };
   return new Response(JSON.stringify(body), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });

@@ -1,0 +1,194 @@
+---
+/**
+ * The start of the Blueprint section on /open-source: what it solves, what
+ * anyone can use today, and the way into the documentation pages.
+ */
+import Button from '@/components/ui/Button.astro';
+import { availability, docs, problems } from '@/data/blueprint';
+import { useI18n } from '@/i18n';
+import { blueprint } from '@/i18n/ui/blueprint';
+
+const { t, href } = useI18n(Astro);
+const s = t(blueprint).overview;
+// The document itself has its own block below, with download and copy.
+const guide = t(docs).filter((d) => d.id !== 'rules');
+---
+
+<div class="start">
+  <Button href={href('/open-source/setup')}>{s.cta}</Button>
+</div>
+
+<h3 class="head">{s.why}</h3>
+<dl class="why reveal stagger">
+  {t(problems).map((p) => (
+    <div>
+      <dt>{p.problem}</dt>
+      <dd>{p.answer}</dd>
+    </div>
+  ))}
+</dl>
+
+<nav class="guide" aria-labelledby="bp-guide">
+  <h3 class="head" id="bp-guide">{s.guide}</h3>
+  <ul role="list">
+    {guide.map((d) => (
+      <li>
+        <a href={href(d.href)}>
+          <span class="name">{d.label}</span>
+          <span class="about">{d.about}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<h3 class="head" id="availability">{s.access}</h3>
+<p class="lead">{s.accessLede}</p>
+<div class="access reveal stagger">
+  {t(availability).map((group) => (
+    <div class={`is-${group.id}`}>
+      <h4>{group.title}</h4>
+      <p>{group.body}</p>
+      <ul role="list">
+        {group.items.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>
+
+<style>
+  .start {
+    margin-bottom: var(--space-xl);
+  }
+
+  .head {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-2);
+    font-stretch: var(--wide-2);
+    font-weight: var(--w-bold);
+    letter-spacing: var(--track-heading);
+    line-height: 1.1;
+  }
+
+  .lead {
+    max-width: 62ch;
+    margin-bottom: var(--space-m);
+    color: var(--fg-2);
+  }
+
+  .why {
+    margin-bottom: var(--space-xl);
+    border-top: 1px solid var(--line);
+  }
+
+  .why > div {
+    display: grid;
+    gap: var(--space-3xs) var(--space-l);
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .why dt {
+    font-size: var(--step-1);
+    font-stretch: var(--wide-1);
+    font-weight: var(--w-semibold);
+    line-height: 1.25;
+    color: var(--fg);
+  }
+
+  .why dd {
+    max-width: 56ch;
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 60rem) {
+    .why > div {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+
+  /* ---------- The documentation, as a table of contents ---------- */
+  .guide {
+    margin-bottom: var(--space-xl);
+  }
+
+  .guide ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    column-gap: var(--space-xl);
+    border-top: 1px solid var(--line);
+  }
+
+  .guide a {
+    display: grid;
+    gap: var(--space-3xs);
+    height: 100%;
+    align-content: start;
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--line-soft);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .guide a:is(:hover, :focus-visible) {
+    border-color: var(--fg-2);
+  }
+
+  .name {
+    font-size: var(--step-1);
+    font-stretch: var(--wide-2);
+    font-weight: var(--w-semibold);
+    color: var(--fg);
+  }
+
+  .about {
+    color: var(--fg-2);
+    font-size: var(--text-caption);
+    line-height: 1.5;
+  }
+
+  /* ---------- Public, private, planned: the line says which ---------- */
+  .access {
+    display: grid;
+    gap: var(--space-l) var(--space-xl);
+    margin-bottom: var(--space-2xl);
+  }
+
+  @media (min-width: 60rem) {
+    .access {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .access h4 {
+    padding-top: var(--space-xs);
+    border-top: 2px solid var(--fg);
+    font-size: var(--step-1);
+    font-stretch: var(--wide-2);
+    font-weight: var(--w-semibold);
+  }
+
+  .access .is-private h4 {
+    border-top: 2px dashed var(--steel);
+  }
+
+  .access .is-planned h4 {
+    border-top: 2px dotted var(--steel-dim);
+  }
+
+  .access p {
+    margin-block: var(--space-3xs) var(--space-xs);
+    color: var(--fg-2);
+  }
+
+  .access li {
+    padding-block: var(--space-2xs);
+    border-top: 1px solid var(--line-soft);
+    font-size: var(--text-caption);
+    line-height: 1.5;
+    color: var(--fg-2);
+  }
+</style>

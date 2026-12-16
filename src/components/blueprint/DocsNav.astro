@@ -1,0 +1,74 @@
+---
+/** Links between the Blueprint pages. `current` marks the open one. */
+import { docs, type DocId } from '@/data/blueprint';
+import { useI18n } from '@/i18n';
+import { blueprint } from '@/i18n/ui/blueprint';
+
+interface Props {
+  current: DocId;
+}
+const { current } = Astro.props;
+const { t, href } = useI18n(Astro);
+const s = t(blueprint).nav;
+const items = [
+  { id: 'overview', href: '/open-source#blueprint', label: s.overview },
+  ...t(docs),
+  { id: 'releases', href: '/open-source#releases', label: s.releases },
+];
+---
+
+<nav class="docs-nav" aria-label={s.label}>
+  <ul role="list">
+    {items.map((d) => (
+      <li>
+        <a href={href(d.href)} aria-current={d.id === current ? 'page' : undefined}>
+          {d.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .docs-nav {
+    margin-top: var(--space-l);
+    border-block: 1px solid var(--line-soft);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-m);
+  }
+
+  a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-caption);
+    font-weight: var(--w-medium);
+    color: var(--fg-3);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: var(--fg);
+    scale: 0 1;
+    transform-origin: 0 50%;
+    transition: scale var(--dur-ui) var(--ease-out);
+  }
+
+  a:is(:hover, :focus-visible, [aria-current]) {
+    color: var(--fg);
+  }
+
+  a:is(:hover, :focus-visible, [aria-current])::after {
+    scale: 1;
+  }
+</style>

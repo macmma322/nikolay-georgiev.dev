@@ -1,0 +1,401 @@
+---
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import DocsPage from '@/components/blueprint/DocsPage.astro';
+import { applications, habits, measurements, stages } from '@/data/blueprint';
+import { options } from '@/data/blueprint-setup';
+import { useI18n } from '@/i18n';
+import { blueprint } from '@/i18n/ui/blueprint';
+
+const { t, href } = useI18n(Astro);
+const s = t(blueprint).workflows;
+const profileNames = t(options).profiles as Record<string, string>;
+const path = t(stages);
+const risks = [
+  { value: 1, name: s.path.low, hint: s.path.lowHint },
+  { value: 2, name: s.path.medium, hint: s.path.mediumHint },
+  { value: 3, name: s.path.high, hint: s.path.highHint },
+];
+const columns = s.cost.columns;
+---
+
+<DocsPage id="workflows" title={s.title} lede={s.lede}>
+  <section id="path" class="container group" aria-labelledby="g-path">
+    <SectionHeader label={s.path.label} id="g-path" title={s.path.title} />
+    {/* The picker is CSS only: the checked risk marks the stages it can skip. */}
+    <div class="flow">
+      <fieldset class="risk">
+        <legend class="label">{s.path.risk}</legend>
+        {risks.map((r) => (
+          <label>
+            <input type="radio" name="risk" value={r.value} checked={r.value === 3} />
+            <span class="risk-name">{r.name}</span>
+            <span class="risk-hint">{r.hint}</span>
+          </label>
+        ))}
+      </fieldset>
+      <ol role="list" class="stages">
+        {path.map((stage, i) => (
+          <li class="stage" data-risk={stage.risk}>
+            <span class="n" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3>{stage.name}</h3>
+            <span class="by label">{s.path.by[stage.by]}</span>
+            <span class="skip label">{s.path.skip}</span>
+            <p>{stage.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="start" class="container group" aria-labelledby="g-start">
+    <SectionHeader label={s.start.label} id="g-start" title={s.start.title} />
+    <div class="two">
+      {[s.start.fresh, s.start.existing].map((side) => (
+        <div>
+          <h3 class="sub">{side.title}</h3>
+          <ol class="plain">
+            {side.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="efficiency" class="container group" aria-labelledby="g-cost">
+    <SectionHeader label={s.cost.label} id="g-cost" title={s.cost.title} lede={s.cost.lede} />
+    <dl class="habits">
+      {t(habits).map((h) => (
+        <div>
+          <dt>{h.name}</dt>
+          <dd>{h.body}</dd>
+        </div>
+      ))}
+    </dl>
+    <h3 class="sub measured" id="measured">
+      {s.cost.measured}
+    </h3>
+    <div class="results">
+      {t(measurements).map((m) => (
+        <article class="result">
+          <h4>{m.what}</h4>
+          <p class="value">{m.result}</p>
+          <dl>
+            <dt class="label">{columns.method}</dt>
+            <dd>{m.method}</dd>
+            <dt class="label">{columns.limit}</dt>
+            <dd>{m.limit}</dd>
+          </dl>
+        </article>
+      ))}
+    </div>
+    <p class="note">{s.cost.note}</p>
+  </section>
+
+  <section id="projects" class="container group" aria-labelledby="g-projects">
+    <SectionHeader
+      label={s.projects.label}
+      id="g-projects"
+      title={s.projects.title}
+      lede={s.projects.lede}
+    />
+    <ul role="list" class="apps">
+      {t(applications).map((a) => (
+        <li>
+          <h3>{a.href ? <a href={href(a.href)}>{a.name}</a> : a.name}</h3>
+          <p class="kind">
+            {a.kind}. {a.profiles.map((p) => profileNames[p]).join(', ')}.
+          </p>
+          <p class="how">{a.how}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</DocsPage>
+
+<style>
+  .group {
+    padding-top: var(--space-2xl);
+  }
+
+  /* ---------- Risk picker and the stages ---------- */
+  .flow {
+    display: grid;
+    gap: var(--space-l) var(--space-xl);
+  }
+
+  @media (min-width: 64rem) {
+    .flow {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      align-items: start;
+    }
+    .risk {
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-m));
+    }
+  }
+
+  .risk {
+    display: grid;
+    gap: var(--space-2xs);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .risk legend {
+    padding: 0 0 var(--space-2xs);
+  }
+
+  .risk label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.6rem;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .risk label:hover {
+    border-color: var(--line-strong);
+  }
+
+  .risk label:has(:checked) {
+    border-color: var(--fg-2);
+    background: var(--ink-2);
+  }
+
+  .risk label:has(:focus-visible) {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  .risk input {
+    accent-color: var(--fg);
+  }
+
+  .risk-name {
+    font-weight: var(--w-semibold);
+    color: var(--fg);
+  }
+
+  .risk-hint {
+    grid-column: 2;
+    font-size: var(--text-caption);
+    line-height: 1.4;
+    color: var(--fg-3);
+  }
+
+  .stages {
+    border-top: 1px solid var(--line);
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+    gap: 0.15rem var(--space-s);
+    align-items: baseline;
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .n {
+    font-family: var(--ff-mono);
+    font-size: var(--text-label);
+    color: var(--fg-3);
+  }
+
+  .stage h3 {
+    font-size: var(--step-1);
+    font-stretch: var(--wide-1);
+    font-weight: var(--w-semibold);
+    line-height: 1.25;
+    transition: color var(--dur-ui) var(--ease-out);
+  }
+
+  .stage p {
+    grid-column: 2 / -1;
+    max-width: 62ch;
+    color: var(--fg-2);
+  }
+
+  .skip {
+    display: none;
+  }
+
+  /* A stage the chosen risk can skip folds to its title. */
+  .flow:has([value='1']:checked) .stage:not([data-risk='1']),
+  .flow:has([value='2']:checked) .stage[data-risk='3'] {
+    & h3 {
+      color: var(--fg-3);
+      font-weight: var(--w-text);
+    }
+    & :is(p, .by) {
+      display: none;
+    }
+    & .skip {
+      display: block;
+    }
+  }
+
+  /* ---------- Starting points ---------- */
+  .two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--space-l) var(--space-xl);
+  }
+
+  .sub {
+    font-size: var(--step-1);
+    font-stretch: var(--wide-2);
+    font-weight: var(--w-semibold);
+  }
+
+  .plain {
+    margin-top: var(--space-s);
+    padding-inline-start: 1.5rem;
+    color: var(--fg-2);
+  }
+
+  .plain li + li {
+    margin-top: var(--space-xs);
+  }
+
+  .plain li::marker {
+    font-family: var(--ff-mono);
+    font-size: 0.8em;
+    color: var(--fg-3);
+  }
+
+  /* ---------- Efficiency ---------- */
+  .habits {
+    columns: 22rem 2;
+    column-gap: var(--space-xl);
+    max-width: 72rem;
+  }
+
+  .habits > div {
+    break-inside: avoid;
+    padding-bottom: var(--space-m);
+  }
+
+  .habits dt {
+    font-weight: var(--w-semibold);
+    color: var(--fg);
+  }
+
+  .habits dd {
+    color: var(--fg-2);
+  }
+
+  .measured {
+    margin-top: var(--space-l);
+    margin-bottom: var(--space-s);
+  }
+
+  .results {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .result {
+    display: grid;
+    gap: var(--space-2xs) var(--space-l);
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  @media (min-width: 60rem) {
+    .result {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+    .result dl {
+      grid-area: 1 / 2 / span 2;
+    }
+  }
+
+  .result h4 {
+    color: var(--fg-2);
+    font-weight: var(--w-medium);
+  }
+
+  .value {
+    font-family: var(--ff-display);
+    font-size: var(--step-2);
+    font-stretch: var(--wide-2);
+    font-weight: var(--w-bold);
+    letter-spacing: var(--track-heading);
+    line-height: 1.1;
+    color: var(--fg);
+  }
+
+  .result dd {
+    max-width: 62ch;
+    color: var(--fg-2);
+    font-size: var(--text-caption);
+    line-height: 1.6;
+  }
+
+  .result dd + dt {
+    margin-top: var(--space-2xs);
+  }
+
+  .note {
+    margin-top: var(--space-m);
+    max-width: 62ch;
+    font-size: var(--text-caption);
+    color: var(--fg-3);
+  }
+
+  /* ---------- Projects ---------- */
+  .apps {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .apps li {
+    display: grid;
+    gap: var(--space-3xs) var(--space-l);
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  @media (min-width: 60rem) {
+    .apps li {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+    .apps .how {
+      grid-area: 1 / 2 / span 2;
+    }
+  }
+
+  .apps h3 {
+    font-size: var(--step-1);
+    font-stretch: var(--wide-2);
+    font-weight: var(--w-semibold);
+    line-height: 1.2;
+  }
+
+  .apps a {
+    text-decoration-color: var(--line-strong);
+  }
+
+  .kind {
+    font-size: var(--text-caption);
+    color: var(--fg-3);
+  }
+
+  .how {
+    max-width: 62ch;
+    color: var(--fg-2);
+  }
+</style>

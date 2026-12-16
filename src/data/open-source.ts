@@ -35,10 +35,10 @@ export const repos: readonly Repo[] = [
     url: BLUEPRINT_REPO,
     kind: 'original',
     summary: {
-      en: 'Provider-neutral AI engineering framework: portable CLAUDE.md core, optional profiles, lifecycle workflows, thin AGENTS/GEMINI adapters, and pinned skill-manager guidance.',
-      bg: 'Независима от доставчик инженерна рамка за AI разработка: преносим CLAUDE.md, допълнителни профили, работни процеси, адаптери AGENTS/GEMINI и насоки за заключени мениджъри на умения.',
+      en: 'Provider-neutral AI engineering framework: portable CLAUDE.md core, optional profiles, lifecycle workflows, thin adapters for Codex and Antigravity, a reviewed capability catalogue, and pinned skill-manager guidance.',
+      bg: 'Независима от доставчик инженерна рамка за AI разработка: преносим CLAUDE.md, допълнителни профили, работни процеси, адаптери за Codex и Antigravity, прегледан каталог на възможностите и насоки за заключени мениджъри на умения.',
     },
-    stack: 'Markdown · JSON',
+    stack: 'Markdown · JSON · Python',
     license: 'MIT',
     status: { en: 'Maintained', bg: 'Поддържа се' },
     buildDocs: true,

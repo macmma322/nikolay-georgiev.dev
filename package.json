@@ -20,6 +20,7 @@
     "audit:dist": "node scripts/audit-dist.mjs",
     "test:e2e": "playwright test",
     "test:agent": "node --test mail-agent/*.test.mjs",
+    "test:blueprint": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test scripts/blueprint-setup.test.mjs",
     "og": "astro build && node scripts/og.mjs && npm run build",
     "cv:inspect": "node scripts/cv-inspect.mjs"
   },
