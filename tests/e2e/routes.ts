@@ -56,6 +56,9 @@ export const EMAIL_ALT = 'nikolay.georgiev00@outlook.com';
 export const PHONE_TEL = '+359893670247';
 /** The phone number in any spacing, with or without the country code. */
 export const PHONE_RE = /(\+?359[\s-]*)?89[\s-]*367[\s-]*0247/;
+export const WHATSAPP_TEL = '+12012700664';
+export const WHATSAPP_URL = 'https://wa.me/12012700664';
+export const WHATSAPP_RE = /(\+?1[\s-]*)?201[\s-]*270[\s-]*0664/;
 
 export const CYRILLIC = /[Ѐ-ӿ]/;
 

@@ -24,6 +24,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { chownSync, mkdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createContactHandler } from './contact.mjs';
+import { createKapsoBridge } from './kapso-bridge.mjs';
 import { clientAddress, forwardedShape } from './net.mjs';
 import { DAY, FINAL, openState } from './state.mjs';
 import {
@@ -788,10 +789,10 @@ const contactHandler = () =>
   });
 
 /**
- * The body as bytes up to `limit`, decoded once: a multibyte letter split across
- * chunks stays whole. Null when it is too long or the client hung up.
+ * The body as raw bytes up to `limit`: signature checks hash the exact bytes
+ * before UTF-8 decoding. Null when it is too long or the client hung up.
  */
-export async function readBody(req, limit) {
+export async function readRawBody(req, limit) {
   const chunks = [];
   let size = 0;
   try {
@@ -804,7 +805,16 @@ export async function readBody(req, limit) {
     // A client that hangs up mid-body ("aborted") must not crash the process.
     return null;
   }
-  return Buffer.concat(chunks).toString('utf8');
+  return Buffer.concat(chunks);
+}
+
+/**
+ * The body as bytes up to `limit`, decoded once: a multibyte letter split across
+ * chunks stays whole. Null when it is too long or the client hung up.
+ */
+export async function readBody(req, limit) {
+  const raw = await readRawBody(req, limit);
+  return raw === null ? null : raw.toString('utf8');
 }
 
 async function contactRoute(req, res, handleContact) {
@@ -862,15 +872,61 @@ export function serve(port) {
   // Limit records are kept at least as long as the longest window (the cooldown).
   state = openState({ dir, log: audit, keepHitsMs: Math.max(2 * DAY, SENDER_COOLDOWN_MS) });
   const handleContact = contactHandler();
+  const kapsoBridge = createKapsoBridge({
+    env,
+    getState: () => state,
+    audit,
+    schedule: SCHEDULE,
+    calendarConfigured: CALENDAR,
+    busyTimes,
+    suggest,
+    withinRules,
+    describeHours,
+    formatSlot,
+    sendEmail: ({ subject, text, key }) =>
+      resend('/emails', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': `wa-handoff-${key}` },
+        body: JSON.stringify({
+          from: env.CONTACT_FROM ?? 'WhatsApp handoff <forms@nikolay-georgiev.dev>',
+          to: [env.CONTACT_TO ?? 'info@nikolay-georgiev.dev'],
+          subject,
+          text,
+        }),
+      }),
+  });
   return createServer(async (req, res) => {
-    if (req.url === '/contact' && ['POST', 'OPTIONS'].includes(req.method)) {
+    const pathname = (req.url ?? '/').split('?')[0];
+    if (pathname === '/contact' && ['POST', 'OPTIONS'].includes(req.method)) {
       return contactRoute(req, res, handleContact).catch(() => {
         res.statusCode = 500;
         res.end();
       });
     }
+    if (pathname === '/tools/availability' && req.method === 'GET') {
+      const result = await kapsoBridge
+        .handleAvailability({ url: req.url ?? pathname, headers: req.headers })
+        .catch(() => ({ status: 500, body: { ok: false, error: 'internal' } }));
+      res.statusCode = result.status;
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'no-store');
+      return res.end(JSON.stringify(result.body));
+    }
+    if (pathname === '/tools/handoff' && req.method === 'POST') {
+      const rawBody = await readRawBody(req, 50_000);
+      const result =
+        rawBody === null
+          ? { status: 413, body: { ok: false, error: 'payload too large' } }
+          : await kapsoBridge
+              .handleHandoff({ rawBody, headers: req.headers })
+              .catch(() => ({ status: 500, body: { ok: false, error: 'internal' } }));
+      res.statusCode = result.status;
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'no-store');
+      return res.end(JSON.stringify(result.body));
+    }
     if (req.method === 'GET') return res.end('ok');
-    if (req.method !== 'POST' || req.url !== '/webhooks/resend') {
+    if (req.method !== 'POST' || pathname !== '/webhooks/resend') {
       res.statusCode = 404;
       return res.end();
     }
@@ -911,6 +967,7 @@ export function serve(port) {
           ? `dry run: drafts only${TEST_RECIPIENTS.length ? `, test sends to ${TEST_RECIPIENTS.length} address(es)` : ''}`
           : 'LIVE: may send',
         `auto-send categories: ${AUTO_SEND_CATEGORIES.join(', ') || 'none'}`,
+        `kapso bridge: ${kapsoBridge.configured ? 'configured' : 'off'}`,
         state.durable ? `state on ${dir}` : 'state in memory: auto-send off',
       ].join(' | '),
     ),

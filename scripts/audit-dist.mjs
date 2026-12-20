@@ -93,6 +93,8 @@ const LEAKS = [
 const PHONE = /(?:\+|00)359[\s().-]*\d(?:[\s().-]*\d){7,8}|\b0[89]\d(?:[\s-]?\d){6,7}\b/g;
 const OWNER_CORE =
   /8[\s().-]*9[\s().-]*3[\s().-]*6[\s().-]*7[\s().-]*0[\s().-]*2[\s().-]*4[\s().-]*7/g;
+const WHATSAPP_CORE =
+  /2[\s().-]*0[\s().-]*1[\s().-]*2[\s().-]*7[\s().-]*0[\s().-]*0[\s().-]*6[\s().-]*6[\s().-]*4/g;
 const OWNER = '359893670247';
 const normalizePhone = (s) => s.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '359');
 
@@ -115,6 +117,9 @@ function checkPhones(file, text) {
   }
   for (const m of text.matchAll(OWNER_CORE)) {
     if (!allowed(m.index, true)) fail(file, 'owner phone number outside the contact page body');
+  }
+  for (const m of text.matchAll(WHATSAPP_CORE)) {
+    if (!allowed(m.index, true)) fail(file, 'WhatsApp number outside the contact page body');
   }
 }
 

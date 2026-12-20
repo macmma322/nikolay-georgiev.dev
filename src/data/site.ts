@@ -57,6 +57,12 @@ export const site = {
   emailAlt: 'nikolay.georgiev00@outlook.com',
   /** Contact page only (see above). */
   phone: { display: '+359 89 367 0247', tel: '+359893670247' },
+  /** WhatsApp Business contact line; contact page only (see above). */
+  whatsapp: {
+    display: '+1 201-270-0664',
+    tel: '+12012700664',
+    href: 'https://wa.me/12012700664',
+  },
   url: 'https://nikolay-georgiev.dev',
   /** The CV page, and the PDF in each language (written at build time, src/pages/[cv].pdf.ts). */
   cv: {
