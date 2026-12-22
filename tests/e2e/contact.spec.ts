@@ -19,7 +19,10 @@ for (const locale of locales) {
   test.describe(`contact page (${locale})`, () => {
     const path = localize('/contact', locale);
 
-    test('offers the phone, WhatsApp and both emails, primary first', async ({ page }) => {
+    test('offers the phone, WhatsApp and both emails, primary first', async ({
+      page,
+      isMobile,
+    }) => {
       await page.goto(path);
       await expect(page.locator(`a[href="tel:${PHONE_TEL}"]`).first()).toBeVisible();
       const wa = page.locator(`#contact a[href="${WHATSAPP_URL}"]`);
@@ -27,7 +30,11 @@ for (const locale of locales) {
       await expect(wa).toHaveAttribute('target', '_blank');
       await expect(wa).toHaveAttribute('rel', /\bnoopener\b/);
       await expect(wa).toHaveAccessibleName(new RegExp(`WhatsApp.*${ui.newTab[locale]}`));
-      await expect(wa.locator('svg.qr-code')).toBeVisible();
+      if (isMobile) {
+        await expect(wa.locator('svg.qr-code')).toBeHidden();
+      } else {
+        await expect(wa.locator('svg.qr-code')).toBeVisible();
+      }
       await expect(wa).not.toContainText('201-270-0664');
       const mail = page.locator('#contact a[href^="mailto:"]');
       await expect(mail).toHaveCount(2);

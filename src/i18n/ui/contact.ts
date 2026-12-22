@@ -20,8 +20,9 @@ export const contact = {
   /** Visually hidden before the second address. */
   emailAlt: { en: 'Second email: ', bg: 'Втори имейл: ' },
   copyPhone: { en: 'Copy phone number', bg: 'Копирайте телефона' },
+  whatsappCta: { en: 'Message on WhatsApp', bg: 'Пишете в WhatsApp' },
   qrCaption: {
-    en: 'Scan with your phone or tap to chat',
+    en: 'Scan with your phone or click to chat',
     bg: 'Сканирайте с телефона или натиснете за чат',
   },
   /** Personal profiles, a step down from the professional links. */
