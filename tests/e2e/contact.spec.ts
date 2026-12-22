@@ -9,7 +9,6 @@ import {
   PHONE_RE,
   PHONE_TEL,
   WHATSAPP_RE,
-  WHATSAPP_TEL,
   WHATSAPP_URL,
   ui,
 } from './routes';
@@ -28,16 +27,8 @@ for (const locale of locales) {
       await expect(wa).toHaveAttribute('target', '_blank');
       await expect(wa).toHaveAttribute('rel', /\bnoopener\b/);
       await expect(wa).toHaveAccessibleName(new RegExp(`WhatsApp.*${ui.newTab[locale]}`));
-      const qrToggle = page.locator('#contact [data-qr-toggle]');
-      const qrPanel = page.locator('#whatsapp-qr-panel');
-      await expect(qrToggle).toBeVisible();
-      await expect(qrPanel).toBeHidden();
-      await qrToggle.click();
-      await expect(qrToggle).toHaveAttribute('aria-expanded', 'true');
-      await expect(qrPanel).toBeVisible();
-      await expect(qrPanel.locator('svg[role="img"]')).toBeVisible();
-      await qrToggle.click();
-      await expect(qrPanel).toBeHidden();
+      await expect(wa.locator('svg.qr-code')).toBeVisible();
+      await expect(wa).not.toContainText('201-270-0664');
       const mail = page.locator('#contact a[href^="mailto:"]');
       await expect(mail).toHaveCount(2);
       await expect(mail.nth(0)).toHaveAttribute('href', `mailto:${EMAIL}`);
@@ -53,19 +44,14 @@ for (const locale of locales) {
       const email = page.locator(`button[data-copy="${EMAIL}"]`).filter({ visible: true });
       const emailAlt = page.locator(`button[data-copy="${EMAIL_ALT}"]`).filter({ visible: true });
       const phone = page.locator('button[data-copy*="359"]').filter({ visible: true });
-      const whatsapp = page
-        .locator(`button[data-copy="${WHATSAPP_TEL}"]`)
-        .filter({ visible: true });
       await expect(email).toHaveCount(1);
       await expect(emailAlt).toHaveCount(1);
       await expect(phone).toHaveCount(1);
-      await expect(whatsapp).toHaveCount(1);
 
       for (const [button, value] of [
         [email, EMAIL],
         [emailAlt, EMAIL_ALT],
         [phone, PHONE_TEL],
-        [whatsapp, WHATSAPP_TEL],
       ] as const) {
         await button.click();
         await expect(button).toHaveAttribute('data-state', 'copied', { timeout: 1000 });

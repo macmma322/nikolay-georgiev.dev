@@ -20,19 +20,9 @@ export const contact = {
   /** Visually hidden before the second address. */
   emailAlt: { en: 'Second email: ', bg: 'Втори имейл: ' },
   copyPhone: { en: 'Copy phone number', bg: 'Копирайте телефона' },
-  /** Visually hidden verb before "WhatsApp". */
-  whatsappPrefix: { en: 'Message on ', bg: 'Пишете в ' },
-  copyWhatsapp: { en: 'Copy WhatsApp number', bg: 'Копирайте WhatsApp номера' },
-  qrShow: { en: 'QR', bg: 'QR' },
-  qrLabel: { en: 'Show WhatsApp QR code', bg: 'Покажете QR код за WhatsApp' },
-  qrHideLabel: { en: 'Hide WhatsApp QR code', bg: 'Скрийте QR кода за WhatsApp' },
   qrCaption: {
-    en: 'Scan with your phone to message on WhatsApp',
-    bg: 'Сканирайте с телефона, за да пишете в WhatsApp',
-  },
-  qrAlt: {
-    en: 'QR code opening WhatsApp chat with Nikolay Georgiev',
-    bg: 'QR код за чат в WhatsApp с Николай Георгиев',
+    en: 'Scan with your phone or tap to chat',
+    bg: 'Сканирайте с телефона или натиснете за чат',
   },
   /** Personal profiles, a step down from the professional links. */
   elsewhere: { en: 'Elsewhere', bg: 'Още профили' },

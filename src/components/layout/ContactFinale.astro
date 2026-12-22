@@ -113,98 +113,42 @@ const linkedinMark =
     </div>
   )}
 
-  {page && (
-    <div class="sub-row">
-      <a class="sub whatsapp" href={site.whatsapp.href} rel="noopener noreferrer" target="_blank">
-        <svg
-          class="sub-brand"
-          viewBox="0 0 24 24"
-          width="16"
-          height="16"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d={whatsappMark} />
-        </svg>
-        <span class="visually-hidden">{s.whatsappPrefix}</span>
-        <span>WhatsApp</span>
-        <span class="phone-number whatsapp-number">{site.whatsapp.display}</span>
-        <span class="glyph ext" aria-hidden="true">
-          ↗
-        </span>
-        <span class="visually-hidden">{c.newTab}</span>
-      </a>
-      <CopyButton value={site.whatsapp.tel} label={s.copyWhatsapp} />
-      {whatsappQr && (
-        <button
-          class="qr-toggle"
-          type="button"
-          hidden
-          data-qr-toggle
-          data-open-label={s.qrHideLabel}
-          data-closed-label={s.qrLabel}
-          aria-expanded="false"
-          aria-controls="whatsapp-qr-panel"
-          aria-label={s.qrLabel}
-        >
-          <svg class="qr-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <rect
-              x="2"
-              y="2"
-              width="4.5"
-              height="4.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.3"
-            />
-            <rect
-              x="9.5"
-              y="2"
-              width="4.5"
-              height="4.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.3"
-            />
-            <rect
-              x="2"
-              y="9.5"
-              width="4.5"
-              height="4.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.3"
-            />
-            <path d="M9.5 9.5h2v2h-2zm2.5 2.5h2v2h-2zm-2.5 2h2v.5h-2z" fill="currentColor" />
-          </svg>
-          <span aria-hidden="true">{s.qrShow}</span>
-        </button>
-      )}
-    </div>
-  )}
-
   {page && whatsappQr && (
-    <div id="whatsapp-qr-panel" class="qr-panel" hidden>
-      <figure class="qr-card">
-        <div class="qr-frame">
+    <div class="qr-panel">
+      <a class="qr-card" href={site.whatsapp.href} rel="noopener noreferrer" target="_blank">
+        <span class="qr-frame" aria-hidden="true">
           <svg
             class="qr-code"
             viewBox={`0 0 ${whatsappQr.viewBox} ${whatsappQr.viewBox}`}
-            width="148"
-            height="148"
-            role="img"
-            aria-label={s.qrAlt}
+            width="136"
+            height="136"
             shape-rendering="crispEdges"
           >
             <rect width={whatsappQr.viewBox} height={whatsappQr.viewBox} fill="#ffffff" />
             <path d={whatsappQr.path} fill="#111111" />
           </svg>
-        </div>
-        <figcaption class="qr-caption">
-          <p>{s.qrCaption}</p>
-          <p class="qr-number">{site.whatsapp.display}</p>
-        </figcaption>
-      </figure>
+        </span>
+        <span class="qr-caption">
+          <span class="qr-title">
+            <svg
+              class="qr-brand"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d={whatsappMark} />
+            </svg>
+            <span>WhatsApp</span>
+            <span class="glyph ext" aria-hidden="true">
+              ↗
+            </span>
+          </span>
+          <span class="qr-hint">{s.qrCaption}</span>
+          <span class="visually-hidden">{c.newTab}</span>
+        </span>
+      </a>
     </div>
   )}
 
@@ -320,26 +264,6 @@ const linkedinMark =
     render();
     window.setInterval(render, 30_000);
   }
-
-  document.querySelectorAll<HTMLButtonElement>('[data-qr-toggle]').forEach((button) => {
-    const panelId = button.getAttribute('aria-controls');
-    const panel = panelId ? document.getElementById(panelId) : null;
-    if (!panel) return;
-    button.hidden = false;
-    const setOpen = (open: boolean) => {
-      panel.hidden = !open;
-      button.setAttribute('aria-expanded', String(open));
-      const label = open ? button.dataset['openLabel'] : button.dataset['closedLabel'];
-      if (label) button.setAttribute('aria-label', label);
-    };
-    button.addEventListener('click', () => setOpen(Boolean(panel.hidden)));
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !panel.hidden) {
-        setOpen(false);
-        button.focus();
-      }
-    });
-  });
 </script>
 
 <style>
@@ -465,9 +389,8 @@ const linkedinMark =
 
   .sub {
     display: inline-flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.15em 0.5em;
+    gap: 0.5em;
     min-width: 0;
     max-width: 100%;
     min-height: 44px;
@@ -489,95 +412,46 @@ const linkedinMark =
     white-space: nowrap;
   }
 
-  .whatsapp-number {
-    font-weight: var(--w-medium);
-    color: var(--fg-3);
-    transition: color var(--dur-fast) var(--ease-out);
-  }
-
-  .sub:is(:hover, :focus-visible) .whatsapp-number {
-    color: var(--fg-2);
-  }
-
-  .sub-glyph,
-  .sub-brand {
+  .sub-glyph {
     flex: none;
     width: 0.8em;
     height: 0.8em;
-    color: var(--fg-3);
-    transition: color var(--dur-fast) var(--ease-out);
-  }
-
-  .sub-glyph {
     fill: none;
     stroke: currentColor;
     stroke-width: 1.4;
     stroke-linejoin: round;
+    color: var(--fg-3);
+    transition: color var(--dur-fast) var(--ease-out);
   }
 
-  .sub-brand {
-    fill: currentColor;
-  }
-
-  .sub:is(:hover, :focus-visible) :is(.sub-glyph, .sub-brand) {
+  .sub:is(:hover, :focus-visible) .sub-glyph {
     color: currentColor;
   }
 
-  /* ---------- WhatsApp QR toggle and card ---------- */
-  .qr-toggle[hidden],
-  .qr-panel[hidden] {
-    display: none !important;
-  }
-
-  .qr-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0 1rem;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-s);
-    font-family: var(--ff-mono);
-    font-size: var(--text-label);
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
-    color: var(--fg-2);
-    transition:
-      color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out),
-      scale var(--dur-press) var(--ease-out);
-  }
-
-  .qr-toggle:is(:hover, :focus-visible) {
-    color: var(--fg);
-    border-color: var(--fg-2);
-  }
-
-  .qr-toggle:active {
-    scale: 0.97;
-  }
-
-  .qr-toggle[aria-expanded='true'] {
-    color: var(--ink-0);
-    background: var(--fg);
-    border-color: var(--fg);
-  }
-
+  /* ---------- WhatsApp QR card ---------- */
   .qr-panel {
     margin-top: calc(var(--space-s) - var(--space-l));
   }
 
   .qr-card {
-    margin: 0;
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-m);
-    padding: 0.9rem 1.1rem;
+    padding: 0.85rem 1.1rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-s);
     background: var(--ink-1);
+    text-decoration: none;
+    color: var(--fg-2);
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .qr-card:is(:hover, :focus-visible) {
+    border-color: var(--line-strong);
+    color: var(--fg);
   }
 
   .qr-frame {
@@ -590,21 +464,42 @@ const linkedinMark =
 
   .qr-code {
     display: block;
-    width: 148px;
-    height: 148px;
+    width: 136px;
+    height: 136px;
   }
 
   .qr-caption {
     display: grid;
-    gap: 0.3rem;
+    gap: 0.35rem;
     max-width: 22ch;
-    font-size: var(--step--1);
-    color: var(--fg-2);
   }
 
-  .qr-number {
-    font-family: var(--ff-mono);
-    font-variant-numeric: tabular-nums;
+  .qr-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--ff-display);
+    font-stretch: var(--wide-1);
+    font-weight: var(--w-semibold);
+    font-size: var(--step-0);
+  }
+
+  .qr-brand {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+    opacity: 0.75;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .qr-card:is(:hover, :focus-visible) .qr-brand {
+    opacity: 1;
+  }
+
+  .qr-hint {
+    font-size: var(--step--1);
+    line-height: 1.4;
     color: var(--fg-3);
   }
 
@@ -655,7 +550,7 @@ const linkedinMark =
 
   @media (hover: hover) and (pointer: fine) {
     .channels a:hover .ext,
-    .sub:hover .ext {
+    .qr-card:hover .ext {
       translate: 2px -2px;
     }
     .channels a:hover .down {
@@ -664,7 +559,7 @@ const linkedinMark =
   }
 
   .channels a:focus-visible .ext,
-  .sub:focus-visible .ext {
+  .qr-card:focus-visible .ext {
     translate: 2px -2px;
   }
   .channels a:focus-visible .down {
